@@ -1,0 +1,25 @@
+EE4Mac – Empire Earth für den Mac / Empire Earth for Mac
+
+Inhalt / Contents
+  EE4Mac-Installer.pkg   Installer (Setup-App, baut die native App aus Ihrem eigenen Spiel)
+  LIESMICH.txt           Ausführliche Anleitung / full instructions (Deutsch + English)
+
+Kurz
+  1. Besorgen Sie sich (a) den GOG-Installer von Empire Earth Gold (setup_empire_earth_gold_….exe) und
+     (b) NeoEE_Setup.exe von https://www.neoee.net (optional (c) EmpireEarth_GerPatchV2.exe für Deutsch).
+     Am besten alles in den Ordner Downloads legen, das Setup findet die Dateien dort.
+  2. EE4Mac-Installer.pkg per Rechtsklick > Öffnen starten und durchklicken (nicht signiert: ggf. in
+     Systemeinstellungen > Datenschutz & Sicherheit "Dennoch öffnen").
+  3. Im Setup die Dateien prüfen lassen, Sprache wählen, Bauen (15-45 min).
+  4. EE4Mac.app starten: Launcher > Spielen. Für LAN-Spiele den Zugriff aufs lokale Netzwerk erlauben.
+
+Short (English)
+  1. Get (a) the GOG installer of Empire Earth Gold (setup_empire_earth_gold_….exe) and (b) NeoEE_Setup.exe from
+     https://www.neoee.net (optionally (c) EmpireEarth_GerPatchV2.exe for German). Put everything in Downloads.
+  2. Open EE4Mac-Installer.pkg via right-click > Open (unsigned: if needed, System Settings > Privacy & Security >
+     "Open Anyway") and click through.
+  3. In the setup let the files be checked, choose the language, build (15-45 min).
+  4. Open EE4Mac.app: launcher > Play. For LAN games allow local network access.
+
+Spieldaten nur für Personen, die das Spiel selbst besitzen. / Game data only for people who own the game.
+Kontakt / contact: kontakt@simongutjahr.de

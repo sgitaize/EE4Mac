@@ -1,0 +1,42 @@
+[
+ {
+  "address": 4523787,
+  "address_hex": "0x0045070B",
+  "note": "data pointer at 0x00827318"
+ },
+ {
+  "address": 4788420,
+  "address_hex": "0x004910C4",
+  "note": "data pointer at 0x0088C0AC"
+ },
+ {
+  "address": 4814560,
+  "address_hex": "0x004976E0",
+  "note": "data pointer at 0x0088C9FC"
+ },
+ {
+  "address": 4832866,
+  "address_hex": "0x0049BE62",
+  "note": "data pointer at 0x0088BC04"
+ },
+ {
+  "address": 4838672,
+  "address_hex": "0x0049D510",
+  "note": "data pointer at 0x0088D2F8"
+ },
+ {
+  "address": 5972000,
+  "address_hex": "0x005B2020",
+  "note": "data pointer at 0x008AF990"
+ },
+ {
+  "address": 6270512,
+  "address_hex": "0x005FAE30",
+  "note": "data pointer at 0x008322EC"
+ },
+ {
+  "address": 6297528,
+  "address_hex": "0x006017B8",
+  "note": "data pointer at 0x009F330C"
+ }
+]

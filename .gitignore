@@ -1,0 +1,18 @@
+# Spiel-, NeoEE- und Microsoft-Dateien gehören nie ins Repo
+*.exe
+*.dll
+*.dls
+*.ssa
+*.bik
+*.asi
+game/
+Game/
+Spiel/
+# vendor (pcrecomp und dmusic werden geholt und gepatcht), Build-Ausgaben, gelifteter Code
+vendor/
+build/
+.venv/
+__pycache__/
+analysis/out/
+analysis/ghidra*/
+.DS_Store

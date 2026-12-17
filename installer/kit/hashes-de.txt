@@ -1,0 +1,3 @@
+# sha256 Language.dll fuer Sprache de (NeoEE-Skript, Satz 1), wird nach hashes.txt geprueft
+61dda16a22fe64f0956ea2a580483d8c5efdb3d2edd0b5dd1bb4dd401cb8d8c7 EmpireEarth/Language.dll
+899f5196c68a6d9529d662ef6728539ec9935581eff6a5c3db32d339f81cd34e EmpireEarth-AoC/Language.dll

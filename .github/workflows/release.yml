@@ -1,0 +1,67 @@
+# EE4Mac – Release. Läuft nur, wenn ein Tag vX.Y.Z gepusht wird (der Tag muss zur Datei VERSION passen).
+# Baut Kit und Installer wie build.yml (tools/ci_kit.sh) und legt ein GitHub-Release mit EE4Mac-Installer.pkg und
+# EE4Mac-Kit-<version>.zip an. Die Release-Notizen stammen aus CHANGELOG.md (Abschnitt „## [X.Y.Z]“).
+# Der Launcher (Info › Nach Updates suchen) liest genau dieses Release: /repos/sgitaize/EE4Mac/releases/latest.
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+
+env:
+  XCODE_VERSION: '26.6'
+
+jobs:
+  release:
+    runs-on: macos-26   # Apple Silicon
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag und VERSION müssen übereinstimmen
+        run: tools/check_version.sh "$GITHUB_REF"
+      - name: Export-Prüfungen
+        run: sh tools/check_export.sh .
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Xcode festlegen
+        run: |
+          x=/Applications/Xcode_${XCODE_VERSION}.app
+          [ -d "$x" ] || { echo "Xcode $XCODE_VERSION fehlt auf dem Runner:"; ls -d /Applications/Xcode*; exit 1; }
+          sudo xcode-select -s "$x/Contents/Developer"
+      - name: Bauwerkzeuge (cmake, ninja per pip; pkg-config) nach DEPS_TOOLS
+        run: |
+          t="$RUNNER_TEMP/deps-tools"
+          python3.12 -m venv "$RUNNER_TEMP/tools-venv"
+          "$RUNNER_TEMP/tools-venv/bin/pip" install -q --disable-pip-version-check cmake ninja
+          mkdir -p "$t"
+          ln -sf "$RUNNER_TEMP/tools-venv/bin/cmake" "$RUNNER_TEMP/tools-venv/bin/ninja" "$t/"
+          command -v pkg-config >/dev/null || brew install --quiet pkgconf
+          ln -sf "$(command -v pkg-config)" "$t/pkg-config"
+          echo "DEPS_TOOLS=$t" >> "$GITHUB_ENV"
+      - name: Kit und Installer (tools/ci_kit.sh)
+        env:
+          PYTHON: python3.12
+        run: tools/ci_kit.sh
+      - name: Updater-Test (Fake-Release, kein Netz)
+        run: tests/update_test.sh
+      - name: Inhalt prüfen (nichts aus dem Spiel)
+        run: |
+          if find build/kit \( -iname '*.exe' -o -iname '*.dll' -o -iname '*.dls' -o -name 'recomp_[0-9]*.c' -o -name 'recomp_funcs.h' \) | grep .; then exit 1; fi
+          if pkgutil --payload-files build/release/EE4Mac-Installer.pkg | grep -Ei '\.(dll|exe|ssa|bik|asi|dls)$|recomp_'; then exit 1; fi
+      - name: Release-Notizen aus CHANGELOG.md
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          awk -v v="$v" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          [ -s "$RUNNER_TEMP/notes.md" ] || { echo "CHANGELOG.md hat keinen Abschnitt für $v"; exit 1; }
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          gh release create "$GITHUB_REF_NAME" \
+            build/release/EE4Mac-Installer.pkg "build/release/EE4Mac-Kit-$v.zip" \
+            --title "EE4Mac $v" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag

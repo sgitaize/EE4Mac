@@ -1,0 +1,125 @@
+EE4Mac – Empire Earth für den Mac (Empire Earth + Zeitalter der Eroberungen)
+=============================================================================
+(English version below / English below)
+
+Was das ist
+  Das Paket EE4Mac-Installer.pkg enthält kein Spiel, keinen Spielcode und keine NeoEE-Dateien. Es installiert
+  nur das Programm "EE4Mac Setup". Dieses baut auf Ihrem Mac aus Ihrer eigenen Kopie von Empire Earth eine
+  native App für Apple Silicon: "EE4Mac.app" für beide Spiele (Empire Earth und Zeitalter der Eroberungen).
+  Beim Start öffnet sich der EE4Mac-Launcher: Spielen, Einstellungen (Bildschirm/Auflösung automatisch),
+  Mehrspieler, Info/Update. Die gebaute App ist nur für den eigenen Gebrauch und darf nicht weitergegeben werden.
+
+Was Sie brauchen
+  1. GOG-Installer von Empire Earth Gold als Besitznachweis: setup_empire_earth_gold_….exe (oder ein
+     installierter GOG-Ordner). Ein G2A-Key wird bei GOG eingelöst, der Installer kommt dann von GOG.
+  2. NeoEE_Setup.exe (NeoEE 2.0.0.5), von Ihnen selbst geladen von https://www.neoee.net . Wir laden nichts herunter.
+  3. Optional für Deutsch: EmpireEarth_GerPatchV2.exe (deutsche Sprachausgabe und Kampagnen).
+  4. Mac mit Apple Silicon (M1 oder neuer), macOS 14 oder neuer, mindestens 8 GB RAM (16 GB empfohlen),
+     10 GB freier Speicher während des Bauens (fertig: die App rund 1 GB, die Spieldateien 1,5 GB).
+  5. Xcode Command Line Tools (das Setup installiert sie auf Wunsch: "xcode-select --install").
+  Sprachen: Deutsch und Englisch (weitere folgen).
+
+Ablauf
+  1. EE4Mac-Installer.pkg öffnen (Rechtsklick > Öffnen, siehe "Nicht signiert") und durchklicken. Es installiert
+     "EE4Mac Setup" nach /Programme; das Setup startet danach von selbst.
+  2. Im Setup: Willkommen, Spieldateien (GOG-Installer, NeoEE_Setup.exe, Sprache, ggf. German Patch; Dateien
+     aus ~/Downloads werden vorgeschlagen und geprüft), Voraussetzungen, Ziel (/Applications oder ~/Applications), Bauen.
+  3. Das Bauen dauert etwa 15 bis 45 Minuten. Der Mac bleibt dabei wach. Abbrechen ist jederzeit möglich.
+  4. Am Ende "EE4Mac öffnen". Die App liest die Spieldaten aus ~/Library/Application Support/EE4Mac/Spiel
+     (oder dem im Setup gewählten Ordner). Den Ordner nicht verschieben; sonst das Setup noch einmal ausführen.
+
+Spielen
+  Der Launcher stellt Bildschirm, Auflösung und Bildrate automatisch ein (Vollbild, F11 schaltet ins Fenster).
+  Für LAN-Spiele fragt macOS beim ersten Start nach dem Zugriff auf das lokale Netzwerk: bitte erlauben.
+  Die Musik nutzt die GS-Instrumente von macOS (kein gm.dls nötig; im Launcher kann eine eigene gm.dls gewählt werden).
+
+Nicht signiert (Gatekeeper)
+  Paket, Setup und gebaute App sind nicht von Apple notarisiert. Beim ersten Öffnen meldet macOS, sie könnten nicht
+  geprüft werden. Dann:
+  - Rechtsklick auf das .pkg (bzw. die App) und "Öffnen" wählen, im Dialog "Öffnen" bestätigen, oder
+  - Systemeinstellungen > Datenschutz & Sicherheit, ganz unten "Dennoch öffnen" bei der Meldung.
+
+Wohin Daten und Logs gehen
+  Spielstände und Einstellungen:  ~/Library/Application Support/EE4Mac/ee  (AoC: .../aoc)
+                                  (aus älteren Fassungen "ee-recomp" wird beim ersten Start kopiert, das Original bleibt)
+  Logs des Spiels:                ~/Library/Logs/EE4Mac/ee.log  (AoC: aoc.log)
+  Log des Setups und Baus:        ~/Library/Logs/EE4Mac/setup.log
+  Temporärer Bau-Ordner:          ~/Library/Caches/EE4Mac (wird nach dem Bau gelöscht)
+
+Update
+  Neues EE4Mac-Installer.pkg öffnen und das Setup noch einmal bauen lassen (oder im Launcher: Info > Update).
+  Die alte App wird ersetzt, Spielstände und Einstellungen bleiben erhalten.
+
+Wenn etwas schiefgeht
+  Im Launcher unter Info "Fehlerbericht" wählen (packt Logs und Systemdaten in eine Zip auf dem Schreibtisch; nichts
+  wird automatisch gesendet) und die Datei schicken: kontakt@simongutjahr.de
+
+Hinweise
+  Dieses Projekt wurde mit erheblicher Unterstützung von KI (Claude, Anthropic) entwickelt; der Code kann Fehler enthalten.
+  Kein Bezug zu Herstellern oder Rechteinhabern von Empire Earth oder zum NeoEE-Team (NeoEE, dreXmod und ihre Namen
+  gehören ihren Autoren). Alle Marken gehören ihren Inhabern. Lizenzen: pcrecomp (MIT), SDL (zlib), ffmpeg (LGPL 2.1),
+  FreeType (FTL), dmusic und TinySoundFont (MIT), innoextract (zlib).
+
+Für Entwickler
+  make installer            (oder EE4MAC_VERSION=1.0.0 tools/make_installer.sh [--skip-kit] [--kit <ordner>])
+  Weitergabe-Ordner:        tools/make_weitergabe.sh [ziel] [--no-pkg]
+  Test ohne Paket:          EE_SETUP_KIT=<kit-ordner> "<Setup.app>/Contents/MacOS/EE4MacSetup"
+                            oder ohne GUI: <kit>/build.sh --gog <GOG.exe> --neoee <NeoEE_Setup.exe> --lang de|en \
+                              [--german-patch <GerPatch.exe>] [--game <Spielordner>] <Ziel.app>
+
+=============================================================================
+ENGLISH
+=============================================================================
+
+What this is
+  EE4Mac-Installer.pkg contains no game, no game code and no NeoEE files. It installs "EE4Mac Setup", which builds a
+  native Apple Silicon app "EE4Mac.app" for both games (Empire Earth and The Art of Conquest) on your Mac from your
+  own copy. On launch the EE4Mac launcher opens: play, settings (screen/resolution automatic), multiplayer, info/update.
+  The built app is for your own use only and must not be shared.
+
+What you need
+  1. The GOG installer of Empire Earth Gold as proof of ownership: setup_empire_earth_gold_….exe (or an installed GOG
+     folder). A G2A key is redeemed at GOG; the installer is then downloaded from GOG.
+  2. NeoEE_Setup.exe (NeoEE 2.0.0.5), downloaded by yourself from https://www.neoee.net . We download nothing.
+  3. Optional for German: EmpireEarth_GerPatchV2.exe (German voices and campaigns).
+  4. Apple Silicon Mac (M1 or later), macOS 14 or later, 8 GB RAM minimum (16 GB recommended), 10 GB free disk space
+     while building (afterwards: the app about 1 GB, the game files 1.5 GB).
+  5. Xcode Command Line Tools (the setup installs them on request).
+  Languages: German and English (more to follow).
+
+Steps
+  1. Open EE4Mac-Installer.pkg (right-click > Open, see "Unsigned") and click through. It installs "EE4Mac Setup" into
+     /Applications and starts it.
+  2. In the setup: welcome, game files (GOG installer, NeoEE_Setup.exe, language, optional German Patch; files in
+     ~/Downloads are suggested and checked), requirements, target (/Applications or ~/Applications), build.
+  3. Building takes about 15 to 45 minutes; the Mac stays awake. You can cancel at any time.
+  4. Finally "Open EE4Mac". The app reads the game data from ~/Library/Application Support/EE4Mac/Spiel (or the folder
+     you chose). Do not move that folder; otherwise run the setup again.
+
+Playing
+  The launcher sets screen, resolution and frame rate automatically (full screen; F11 toggles windowed mode).
+  For LAN games macOS asks for local network access on first launch: please allow it.
+  Music uses the GS instruments built into macOS (no gm.dls needed; you may choose your own gm.dls in the launcher).
+
+Unsigned (Gatekeeper)
+  Package, setup and built app are not notarised by Apple. On first launch macOS says it cannot verify them. Then:
+  - right-click the .pkg (or the app), choose "Open" and confirm, or
+  - System Settings > Privacy & Security, scroll down and click "Open Anyway".
+
+Where data and logs go
+  Saved games and settings: ~/Library/Application Support/EE4Mac/ee (AoC: .../aoc); data from older "ee-recomp"
+                            versions is copied on first launch (the original stays).
+  Game logs:                ~/Library/Logs/EE4Mac/ee.log (AoC: aoc.log)
+  Setup/build log:          ~/Library/Logs/EE4Mac/setup.log
+
+Update
+  Open a newer EE4Mac-Installer.pkg and let the setup build again (or in the launcher: Info > Update).
+  The old app is replaced; saved games and settings are kept.
+
+If something goes wrong
+  In the launcher choose Info > bug report (zips logs and system data on your desktop; nothing is sent automatically)
+  and send the file to kontakt@simongutjahr.de
+
+Notes
+  This project was developed with substantial help from AI (Claude, Anthropic); the code may contain mistakes.
+  No affiliation with the makers or rights holders of Empire Earth or with the NeoEE team. All trademarks belong to their owners.

@@ -1,0 +1,335 @@
+diff --git a/include/dmusic.h b/include/dmusic.h
+index 7165d1e..fb26ad6 100644
+--- a/include/dmusic.h
++++ b/include/dmusic.h
+@@ -620,4 +620,9 @@ DMAPI DmResult DmPerformance_renderPcm(DmPerformance* slf, void* buf, size_t num
+ /// \param vol The new volume to set (between 0 and 1).
+ DMAPI void DmPerformance_setVolume(DmPerformance* slf, float vol);
+ 
++/// \brief Set the master groove level (DirectMusic's GUID_PerfMasterGrooveLevel).
++///
++/// It is added to the groove level of every groove command when a pattern is chosen, the sum kept to 1-100.
++DMAPI void DmPerformance_setMasterGroove(DmPerformance* slf, int8_t level);
++
+ /// \}
+diff --git a/src/Band.c b/src/Band.c
+index 9ccbabe..a7726d2 100644
+--- a/src/Band.c
++++ b/src/Band.c
+@@ -48,8 +48,9 @@ DmDlsInstrument* DmInstrument_getDlsInstrument(DmInstrument* slf) {
+ 		return NULL;
+ 	}
+ 
+-	uint32_t bank = (slf->patch & 0xFF00U) >> 8;
+-	uint32_t patch = slf->patch & 0xFFU;
++	// MSB << 16 | LSB << 8 | program, as the DLS bank MSB << 8 | LSB (bit 31 both: drum kit)
++	uint32_t bank = ((slf->patch >> 8) & 0x7F00U) | ((slf->patch >> 8) & 0x7FU) | (slf->patch & 0x80000000U);
++	uint32_t patch = slf->patch & 0x7FU;
+ 
+ 	DmDlsInstrument* ins = NULL;
+ 	for (long long i = slf->dls->instrument_count-1; i >= 0; --i) {
+@@ -61,7 +62,7 @@ DmDlsInstrument* DmInstrument_getDlsInstrument(DmInstrument* slf) {
+ 		//                   thus prevents problems where the same channel is re-used multiple times, specifically in
+ 		//                   Gothic 1, which assigns a drum kit and melodic instrument to the same channel. This works
+ 		//                   in conjunction with the TSF creation in Dm_createHydra to prevent drum kit issues in G1.
+-		if ((ins->bank & 127) == bank && ins->patch == patch) {
++		if ((ins->bank & 0x80007F7FU) == bank && ins->patch == patch) {
+ 			return ins;
+ 		}
+ 	}
+diff --git a/src/Performance.c b/src/Performance.c
+index 36a059b..a95ec08 100644
+--- a/src/Performance.c
++++ b/src/Performance.c
+@@ -1,6 +1,9 @@
+ // Copyright © 2024. GothicKit Contributors
+ // SPDX-License-Identifier: MIT-Modern-Variant
+ #include "_Internal.h"
++
++int DmPerformance_onlyChannel = -1;
++int DmPerformance_onlyFirst = 0;
+ #include <math.h>
+ #include <stdlib.h>
+ 
+@@ -340,6 +343,19 @@ static int DmPerformance_musicValueToMidi(struct DmSubChord chord, DmPlayModeFla
+ 	return note_value;
+ }
+ 
++/* For tests (tools/dmrender.c DMR_MVDUMP, against Windows' IDirectMusicPerformance::MusicToMIDI):
++ * one music value as a part with that play mode and subchord level would play it over the chord. */
++DMAPI int DmPerformance_testMusicToMidi(DmMessage_Chord* chord, uint8_t mode, uint8_t level, uint16_t value) {
++	struct DmSubChord sub = chord->subchords[0];
++	for (size_t j = 0; j < chord->subchord_count; ++j) {
++		if (chord->subchords[j].levels & (1u << level)) {
++			sub = chord->subchords[j];
++			break;
++		}
++	}
++	return mode == DmPlayMode_FIXED ? value : DmPerformance_musicValueToMidi(sub, (DmPlayModeFlags) mode, value);
++}
++
+ #define DmInt_CURVE_SPACING 5
+ 
+ static DmResult DmPattern_generateNoteMessages(DmPart* part,
+@@ -379,12 +395,12 @@ static DmResult DmPattern_generateNoteMessages(DmPart* part,
+ 
+ 		uint32_t duration = note.duration;
+ 		if (note.duration_range != 0) {
+-			offset += Dm_randRange(note.duration_range);
++			duration = (uint32_t) clamp_s32((int32_t) duration + Dm_randRange(note.duration_range), 1, INT32_MAX);
+ 		}
+ 
+-		uint32_t velocity = note.velocity;
++		int32_t velocity = note.velocity;
+ 		if (note.velocity_range != 0) {
+-			offset += Dm_randRange(note.velocity_range);
++			velocity = clamp_s32(velocity + Dm_randRange(note.velocity_range), 1, 127);
+ 		}
+ 
+ 		DmMessage msg;
+@@ -673,7 +689,9 @@ static void DmPerformance_handleCommandMessage(DmPerformance* slf, DmMessage_Com
+ 		Dm_report(DmLogLevel_WARN, "DmPerformance: Command message with command %d not implemented", msg->command);
+ 	}
+ 
+-	DmPattern* pttn = DmStyle_getRandomPattern(slf->style, slf->groove, msg->command);
++	// DirectMusic adds the master groove level to the command's and keeps the sum to 1-100
++	uint32_t groove = (uint32_t) clamp_s32((int32_t) slf->groove + slf->master_groove, 1, 100);
++	DmPattern* pttn = DmStyle_getRandomPattern(slf->style, groove, msg->command);
+ 	if (pttn == NULL) {
+ 		Dm_report(DmLogLevel_INFO, "DmPerformance: No suitable pattern found. Silence ensues ...", msg->command);
+ 		return;
+@@ -823,6 +841,12 @@ static void DmPerformance_handleMessage(DmPerformance* slf, DmMessage* msg) {
+ 		slf->chord = msg->chord;
+ 		break;
+ 	case DmMessage_NOTE:
++		if (DmPerformance_onlyChannel >= 0 && msg->note.on && msg->note.channel != (uint32_t) DmPerformance_onlyChannel) {
++			break; /* a test's solo: only that channel sounds */
++		}
++		if (DmPerformance_onlyFirst && msg->note.on && DmPerformance_onlyFirst++ > 1) {
++			break; /* and only its first note */
++		}
+ 		Dm_report(DmLogLevel_TRACE,
+ 		          "DmPerformance(Message): time=%d type=note-%s channel=%d value=%d velocity=%d",
+ 		          slf->time,
+@@ -996,6 +1020,14 @@ DmPerformance_playTransition(DmPerformance* slf, DmSegment* sgt, DmEmbellishment
+ 	return DmResult_SUCCESS;
+ }
+ 
++void DmPerformance_setMasterGroove(DmPerformance* slf, int8_t level) {
++	if (slf == NULL) {
++		return;
++	}
++
++	slf->master_groove = level;
++}
++
+ void DmPerformance_setVolume(DmPerformance* slf, float vol) {
+ 	if (slf == NULL) {
+ 		return;
+diff --git a/src/Style.c b/src/Style.c
+index 9a857fc..6d236cd 100644
+--- a/src/Style.c
++++ b/src/Style.c
+@@ -105,14 +105,13 @@ static uint32_t Dm_toEmbellishmentFlagset(DmCommandType cmd) {
+ DmPattern* DmStyle_getRandomPattern(DmStyle* slf, uint32_t groove, DmCommandType cmd) {
+ 	uint32_t embellishment = Dm_toEmbellishmentFlagset(cmd);
+ 
+-	// Select a random pattern according to the current groove level.
+-	// TODO(lmichaelis): This behaviour seems to be associated with DX < 8 only, newer versions should
+-	//                   have some way of defining how to select the pattern if more than 1 choice is available
+-	//                   but I couldn't find it.
+-
+-	int64_t index = Dm_rand() % (uint32_t) slf->patterns.length;
+-	bool found_one = false;
+-	do {
++	// Of the patterns matching the groove level and embellishment, Windows' DirectMusic plays the longest
++	// (measured against dmstyle.dll with tools/dmref.c: in every case with a single longest one it took that
++	// one); among equally long ones it picks one of them, here at random.
++	uint16_t longest = 0;
++	uint32_t count = 0;
++	for (int pass = 0; pass < 2; ++pass) {
++		int64_t index = pass ? (int64_t) (Dm_rand() % count) : 0;
+ 		for (size_t i = 0; i < slf->patterns.length; ++i) {
+ 			DmPattern* pttn = &slf->patterns.data[i];
+ 
+@@ -126,20 +125,29 @@ DmPattern* DmStyle_getRandomPattern(DmStyle* slf, uint32_t groove, DmCommandType
+ 				continue;
+ 			}
+ 
+-			// Fix for Gothic 2 in which some patterns are empty but have a groove range of 1-100 with no embellishment
+-			// set.
++			// Fix for Gothic 2 in which some patterns are empty but have a groove range of 1-100 with no
++			// embellishment set.
+ 			if (pttn->embellishment == DmCommand_GROOVE && pttn->length_measures == 1) {
+ 				continue;
+ 			}
+ 
+-			if (index == 0) {
++			if (!pass) {
++				if (pttn->length_measures > longest) {
++					longest = pttn->length_measures;
++					count = 0;
++				}
++				if (pttn->length_measures == longest) {
++					count += 1;
++				}
++			} else if (pttn->length_measures == longest && index-- == 0) {
+ 				return pttn;
+ 			}
++		}
+ 
+-			index -= 1;
+-			found_one = true;
++		if (count == 0) {
++			return NULL;
+ 		}
+-	} while (found_one);
++	}
+ 
+ 	return NULL;
+ }
+diff --git a/src/Synth.c b/src/Synth.c
+index 0e1026b..59abe69 100644
+--- a/src/Synth.c
++++ b/src/Synth.c
+@@ -172,11 +172,16 @@ static DmResult DmSynth_assignInstrumentChannels(DmSynth* slf, DmBand* band) {
+ 			continue;
+ 		}
+ 
+-		uint32_t bank = (ins->patch & 0xFF00U) >> 8;
+-		uint32_t patch = ins->patch & 0xFFU;
++		// The patch is MSB << 16 | LSB << 8 | program (bit 31: drum kit); the presets carry the DLS bank,
++		// MSB << 8 | LSB, or 128 for drum kits (util/Tsf.c). Taking only the LSB missed every instrument with
++		// an MSB (e.g. Empire Earth's Fallen.dls, bank 1,2): TinySoundFont then played the file's first one.
++		uint32_t bank = ins->patch & 0x80000000U ? 128 : ((ins->patch >> 8) & 0x7F00U) | ((ins->patch >> 8) & 0x7FU);
++		uint32_t patch = ins->patch & 0x7FU;
+ 
+ 		tsf_set_volume(fnt->syn, slf->volume);
+-		tsf_channel_set_bank_preset(fnt->syn, (int) ins->channel, (int) bank, (int) patch);
++		if (!tsf_channel_set_bank_preset(fnt->syn, (int) ins->channel, (int) bank, (int) patch)) {
++			Dm_report(DmLogLevel_WARN, "DmSynth: no instrument for bank %u program %u (channel %u)", bank, patch, ins->channel);
++		}
+ 
+ 		// Update the instrument's properties
+ 		if (ins->options & DmInstrument_VALID_PAN) {
+diff --git a/src/_Dls.h b/src/_Dls.h
+index ae01950..4121499 100644
+--- a/src/_Dls.h
++++ b/src/_Dls.h
+@@ -178,6 +178,9 @@ typedef struct DmDlsWave {
+ 
+ 	uint32_t pcm_size;
+ 	uint8_t const* pcm;
++
++	/// \brief Where the wave starts in the wave pool ('wvpl' data), which the pool table ('ptbl') points at.
++	uint32_t pool_offset;
+ } DmDlsWave;
+ 
+ typedef struct DmDls {
+diff --git a/src/_Internal.h b/src/_Internal.h
+index 902a55f..28ced63 100644
+--- a/src/_Internal.h
++++ b/src/_Internal.h
+@@ -373,6 +373,7 @@ typedef struct DmMessage_Chord {
+ 	uint8_t beat;
+ 	bool silent;
+ 
++	uint32_t key; /* the chord track's header (crdh): key root << 24 | the key's scale pattern */
+ 	uint32_t subchord_count;
+ 	struct DmSubChord {
+ 		uint32_t chord_pattern;
+@@ -554,6 +555,7 @@ struct DmPerformance {
+ 	uint32_t time;
+ 	uint8_t groove;
+ 	uint8_t groove_range;
++	int8_t master_groove; /* GUID_PerfMasterGrooveLevel: added to every groove level when a pattern is chosen */
+ 	double tempo;
+ 	DmMessage_Chord chord;
+ 	DmTimeSignature time_signature;
+diff --git a/src/io/Dls.c b/src/io/Dls.c
+index e82b54b..2367c6d 100644
+--- a/src/io/Dls.c
++++ b/src/io/Dls.c
+@@ -405,6 +405,7 @@ static DmResult DmDls_parseWaveTable(DmDls* slf, DmRiff* rif) {
+ 
+ 	DmRiff cnk;
+ 	for (size_t i = 0; i < slf->wave_table_size; ++i) {
++		slf->wave_table[i].pool_offset = rif->pos;
+ 		if (!DmRiff_readChunk(rif, &cnk)) {
+ 			Dm_report(DmLogLevel_DEBUG, "Dls: Expected wave-pool chunk, didn't get one");
+ 			continue;
+@@ -485,5 +486,24 @@ DmResult DmDls_parse(DmDls* slf, void* buf, size_t len) {
+ 		DmRiff_reportDone(&cnk);
+ 	}
+ 
++	// A region's wave link is a pool table cue: the table gives the wave's offset in the wave pool, which
++	// need not be the wave's position in the file (Empire Earth's music DLS: a region played another wave).
++	for (uint32_t i = 0; i < slf->instrument_count && slf->pool_table != NULL; ++i) {
++		DmDlsInstrument* ins = &slf->instruments[i];
++		for (uint32_t r = 0; r < ins->region_count; ++r) {
++			uint32_t cue = ins->regions[r].link_table_index;
++			if (cue >= slf->pool_table_size) {
++				continue;
++			}
++
++			for (uint32_t w = 0; w < slf->wave_table_size; ++w) {
++				if (slf->wave_table[w].pool_offset == slf->pool_table[cue]) {
++					ins->regions[r].link_table_index = w;
++					break;
++				}
++			}
++		}
++	}
++
+ 	return DmResult_SUCCESS;
+ }
+diff --git a/src/io/Segment.c b/src/io/Segment.c
+index 9704138..9c010af 100644
+--- a/src/io/Segment.c
++++ b/src/io/Segment.c
+@@ -154,6 +154,7 @@ static DmResult DmSegment_parseChordTrack(DmMessageList* slf, DmRiff* rif) {
+ 			DmRiff_readDword(&cnk, &crdh);
+ 		} else if (DmRiff_is(&cnk, DM_FOURCC_CRDB, 0)) {
+ 			DmSegment_parseChordItem(&msg.chord, &cnk);
++			msg.chord.key = crdh;
+ 
+ 			DmResult rv = DmMessageList_add(slf, msg);
+ 			if (rv != DmResult_SUCCESS) {
+diff --git a/src/util/Tsf.c b/src/util/Tsf.c
+index 26c0029..11d4ffc 100644
+--- a/src/util/Tsf.c
++++ b/src/util/Tsf.c
+@@ -106,7 +106,8 @@ static void DmSynth_insertGenerators(SFGeneratorList* gens, DmDlsArticulator* ar
+ 		// Key Number to Pitch
+ 		if (con->destination == DmDlsArticulatorDestination_PITCH && con->source == DmDlsArticulatorSource_KEY_NUMBER) {
+ 			gen.genOper = kScaleTuning;
+-			gen.genAmount.shortAmount = con->scale / 12800 * 100;
++			// DLS: cents (16.16) over the whole key range (12800 = 100 a key); SF2: cents a key
++			gen.genAmount.shortAmount = (tsf_s16) ((con->scale >> 16) / 128);
+ 			SFGeneratorList_add(gens, gen);
+ 			continue;
+ 		}
+@@ -505,7 +506,7 @@ static DmResult Dm_createHydra(DmDls* dls, struct tsf_hydra* hydra, float** pcm,
+ 
+ 			// Fine Tune Generator
+ 			gen.genOper = kFineTune;
+-			gen.genAmount.shortAmount = reg->sample.fine_tune >> 16;
++			gen.genAmount.shortAmount = (int16_t) reg->sample.fine_tune; // DLS sFineTune: signed, in cents
+ 			SFGeneratorList_add(&igen, gen);
+ 
+ 			// Initial Attenuation Generator
+diff --git a/vendor/TinySoundFont/tsf.h b/vendor/TinySoundFont/tsf.h
+index 7e194ba..6d52be9 100644
+--- a/vendor/TinySoundFont/tsf.h
++++ b/vendor/TinySoundFont/tsf.h
+@@ -1570,7 +1570,9 @@ TSFDEF int tsf_note_on(tsf* f, int preset_index, int key, float vel)
+ 		voice->playingPreset = preset_index;
+ 		voice->playingKey = key;
+ 		voice->playIndex = voicePlayIndex;
+-		voice->noteGainDB = f->globalGainDB - region->attenuation - tsf_gainToDecibels(1.0f / vel);
++		// DLS and SF2 both default to the concave velocity curve (velocity to attenuation, 96 dB): 40 log10 of
++		// the velocity, not 20 (Windows' synthesizer: a note at velocity 60 is 13 dB down, not 6.5)
++		voice->noteGainDB = f->globalGainDB - region->attenuation - 2.0f * tsf_gainToDecibels(1.0f / vel);
+ 
+ 		if (f->channels)
+ 		{

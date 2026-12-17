@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<!-- EE4Mac App-Symbol (vereinfacht für 16/32 px): erzeugt von art/gen_logo.py. Eigene Zeichnung, keine Spielgrafik. -->
+<defs>
+  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#8C7A62"/><stop offset="0.5" stop-color="#4A3E31"/><stop offset="1" stop-color="#120E0A"/>
+  </linearGradient>
+  <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#5A4C3D"/><stop offset="1" stop-color="#2B231C"/>
+  </linearGradient>
+  <linearGradient id="bronze" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#E9C07A"/><stop offset="0.55" stop-color="#B98543"/><stop offset="1" stop-color="#6E4520"/>
+  </linearGradient>
+  <linearGradient id="bronzeIn" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#6E4520"/><stop offset="1" stop-color="#E9C07A"/>
+  </linearGradient>
+  <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3F7E79"/><stop offset="1" stop-color="#1D4743"/>
+  </linearGradient>
+  <radialGradient id="shade" cx="415.904" cy="402.176" r="425.56800000000004" gradientUnits="userSpaceOnUse">
+    <stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/>
+  </radialGradient>
+  <clipPath id="inner"><rect x="122" y="122" width="780" height="780" rx="163"/></clipPath>
+  <clipPath id="globe"><circle cx="512" cy="512" r="274.56"/></clipPath>
+</defs>
+<rect x="100" y="100" width="824" height="824" rx="185" fill="url(#edge)"/>
+<rect x="140" y="140" width="744" height="744" rx="145" fill="url(#stone)"/>
+<rect x="101" y="101" width="822" height="822" rx="184" fill="none" stroke="#0B0806" stroke-width="2"/>
+<circle cx="521.9" cy="528.5" r="330" fill="#000" opacity="0.38"/>
+<circle cx="512" cy="512" r="330" fill="url(#bronze)" stroke="#3A2410" stroke-width="5.9"/>
+<circle cx="512" cy="512" r="319.1" fill="none" stroke="#FFF1C8" stroke-opacity="0.35" stroke-width="4"/>
+<circle cx="512" cy="512" r="285.4" fill="url(#bronzeIn)"/>
+<circle cx="512" cy="512" r="274.6" fill="url(#sea)"/>
+<g clip-path="url(#globe)">
+<rect x="453" y="315.7" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="521.6" y="315.7" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="590.2" y="315.7" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="384.3" y="384.3" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="453" y="384.3" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="521.6" y="384.3" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="590.2" y="384.3" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="658.9" y="384.3" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="727.5" y="384.3" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="384.3" y="453" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="453" y="453" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="521.6" y="453" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="590.2" y="453" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="315.7" y="521.6" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="384.3" y="521.6" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="453" y="521.6" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="521.6" y="521.6" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="658.9" y="521.6" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="384.3" y="590.2" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="453" y="590.2" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="521.6" y="590.2" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="590.2" y="590.2" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="453" y="658.9" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="521.6" y="658.9" width="69.2" height="69.2" fill="#9C8550"/>
+<rect x="443.4" y="306.1" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="512" y="306.1" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="580.6" y="306.1" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="374.7" y="374.7" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="443.4" y="374.7" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="512" y="374.7" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="580.6" y="374.7" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="649.3" y="374.7" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="717.9" y="374.7" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="374.7" y="443.4" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="443.4" y="443.4" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="512" y="443.4" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="580.6" y="443.4" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="306.1" y="512" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="374.7" y="512" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="443.4" y="512" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="512" y="512" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="649.3" y="512" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="374.7" y="580.6" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="443.4" y="580.6" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="512" y="580.6" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="580.6" y="580.6" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="443.4" y="649.3" width="69.2" height="69.2" fill="#D9C58E"/>
+<rect x="512" y="649.3" width="69.2" height="69.2" fill="#D9C58E"/>
+<g transform="rotate(-18 512 512)" fill="none" stroke="#3A2410" stroke-opacity="0.55" stroke-width="9.6">
+<line x1="512" y1="210" x2="512" y2="814"/>
+<ellipse cx="512" cy="512" rx="157.5" ry="274.6"/>
+<line x1="223.7" y1="512" x2="800.3" y2="512"/>
+</g>
+<circle cx="512" cy="512" r="274.6" fill="url(#shade)"/>
+</g>
+<circle cx="512" cy="512" r="274.6" fill="none" stroke="#3A2410" stroke-width="6.6"/>
+</svg>

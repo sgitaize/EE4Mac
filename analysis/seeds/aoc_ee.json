@@ -1,0 +1,22 @@
+[
+ {
+  "address": 6235360,
+  "address_hex": "0x005F24E0",
+  "note": "data pointer at 0x009EA880"
+ },
+ {
+  "address": 6247136,
+  "address_hex": "0x005F52E0",
+  "note": "data pointer at 0x009EACCC"
+ },
+ {
+  "address": 6255920,
+  "address_hex": "0x005F7530",
+  "note": "data pointer at 0x009EB004"
+ },
+ {
+  "address": 6281034,
+  "address_hex": "0x005FD74A",
+  "note": "data pointer at 0x009EB9F8"
+ }
+]
