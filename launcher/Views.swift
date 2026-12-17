@@ -92,6 +92,24 @@ struct NavItem: View {
     }
 }
 
+/// dezenter Hinweis oben im Inhaltsbereich: neue Version gefunden
+struct UpdateBanner: View {
+    let version: String
+    let action: () -> Void
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "arrow.down.circle.fill").font(.system(size: 14)).foregroundColor(Retro.bronze)
+            Text(L("upd.banner", version)).font(Retro.serif(13)).tracking(0.5).foregroundStyle(Retro.gold).engraved()
+            Spacer(minLength: 0)
+            Button(L("upd.view"), action: action).buttonStyle(BronzeButton())
+        }
+        .padding(.horizontal, 28).padding(.vertical, 8)
+        .background(Retro.panelLo)
+        .overlay(alignment: .bottom) { Rectangle().fill(Retro.bevelLo).frame(height: 1) }
+        .accessibilityElement(children: .contain)
+    }
+}
+
 struct ContentView: View {
     @ObservedObject var m: Model
     @StateObject private var up = UpdateModel()
@@ -123,6 +141,10 @@ struct ContentView: View {
                 Rectangle().fill(LinearGradient(colors: [Retro.bronzeHi, Retro.bronzeMid, Retro.bronzeLo], startPoint: .leading, endPoint: .trailing)).frame(width: 3)
                 Rectangle().fill(Retro.edge).frame(width: 1)
             }.ignoresSafeArea().accessibilityHidden(true)
+            VStack(spacing: 0) {
+            if let v = up.available, m.page != .about {
+                UpdateBanner(version: v) { m.page = .about }
+            }
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     switch m.page {
@@ -133,8 +155,10 @@ struct ContentView: View {
                     }
                 }.padding(.horizontal, 28).padding(.top, 16).padding(.bottom, 26).frame(maxWidth: .infinity, alignment: .leading)
             }
+            }
             .background(ZStack { Retro.bg; Grain() }.ignoresSafeArea())
         }
+        .task { await up.silentCheck(m) }
         .frame(minWidth: 780, minHeight: 560)
         .background(Retro.bg)
         .tint(Retro.bronzeMid)
@@ -255,6 +279,10 @@ struct SettingsPage: View {
             Groove()
             Toggle(L("set.retina"), isOn: $m.cfg.retina)
             Hint(L("set.retinaHint"))
+        }
+        Card(title: L("about.title"), icon: "arrow.triangle.2.circlepath") {
+            Toggle(L("set.autoCheck"), isOn: $m.cfg.autoUpdateCheck)
+            Hint(L("set.autoCheckHint"))
         }
         Card(title: L("set.mouse"), icon: "computermouse") {
             Toggle(L("set.mouseRel"), isOn: $m.cfg.mouseRelative)

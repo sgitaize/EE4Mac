@@ -64,7 +64,7 @@ enum Paths {
         if fm.fileExists(atPath: og), !fm.fileExists(atPath: ng) { try? fm.copyItem(atPath: og, toPath: ng) }
         return done
     }
-    static var appVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev" }
+    static var appVersion: String { env["EE4MAC_FAKE_VERSION"] ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev" }
     static var versionText: String { "EE4Mac " + appVersion }
     static let repo = "sgitaize/EE4Mac"
     static let projectURL = "https://github.com/sgitaize/EE4Mac"
@@ -122,6 +122,8 @@ struct Settings: Codable, Equatable {
     var vpnOn = false               // Multiplayer über Tailscale/VPN (sonst LAN-Standard)
     var vpnRole = "host"            // host | join
     var vpnHost = ""                // Beitreten: Tailscale-Adresse des Spielleiters (IPv4)
+    var autoUpdateCheck = true      // beim Start still nach Updates suchen (höchstens 1x pro 24 h)
+    var lastUpdateCheck = 0.0       // Zeitstempel der letzten erfolgreichen Prüfung (Sekunden seit 1970)
 
     init() {}
     /// Tolerant: ältere gespeicherte Einstellungen ohne die neuen Felder bleiben gültig.
@@ -134,6 +136,7 @@ struct Settings: Codable, Equatable {
         mouseRelative = get(.mouseRelative, z.mouseRelative); retina = get(.retina, z.retina); musicOn = get(.musicOn, z.musicOn)
         musicGain = get(.musicGain, z.musicGain); gmdls = get(.gmdls, z.gmdls)
         vpnOn = get(.vpnOn, z.vpnOn); vpnRole = get(.vpnRole, z.vpnRole); vpnHost = get(.vpnHost, z.vpnHost)
+        autoUpdateCheck = get(.autoUpdateCheck, z.autoUpdateCheck); lastUpdateCheck = get(.lastUpdateCheck, z.lastUpdateCheck)
     }
 
     static let key = "ee4mac.settings"

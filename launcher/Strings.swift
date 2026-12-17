@@ -151,6 +151,10 @@ enum Strings {
         "about.reportDone": ["Fehlerbericht: %@", "Bug report: %@"],
         "about.reportFail": ["Fehlerbericht fehlgeschlagen: %@", "Bug report failed: %@"],
         "about.legal": ["EE4Mac enthält kein Spiel. Empire Earth und Zeitalter der Eroberungen gehören ihren Rechteinhabern; das Spiel stammt aus deiner eigenen Kopie.", "EE4Mac contains no game. Empire Earth and The Art of Conquest belong to their owners; the game comes from your own copy."],
+        "upd.banner": ["Version %@ verfügbar", "Version %@ available"],
+        "upd.view": ["Ansehen", "View"],
+        "set.autoCheck": ["Beim Start nach Updates suchen", "Check for updates on startup"],
+        "set.autoCheckHint": ["Höchstens einmal am Tag, still im Hintergrund. Es wird nichts geladen oder installiert.", "At most once a day, quietly in the background. Nothing is downloaded or installed."],
         "about.logs": ["Logs zeigen", "Show logs"],
     ]
 }

@@ -167,9 +167,27 @@ final class UpdateModel: ObservableObject {
     @Published var busy = false
     @Published var progress = -1.0
     @Published var downloaded: String?
+    /// Version eines still gefundenen Updates (Hinweisleiste); nil = nichts bekannt
+    @Published var available: String?
+
+    /// Start-Prüfung: still, höchstens 1x pro 24 h, nur wenn eingeschaltet und kein Entwicklerstand. Fehler werden ignoriert.
+    /// EE_LAUNCHER_FORCE_CHECK=1 (Test) überspringt Entwicklerstand und Zeitgrenze und merkt sich nichts.
+    func silentCheck(_ m: Model) async {
+        let force = Paths.env["EE_LAUNCHER_FORCE_CHECK"] == "1"
+        guard m.cfg.autoUpdateCheck, !busy else { return }
+        if !force {
+            guard UpdateCheck.parse(Paths.appVersion) != nil else { return }
+            guard Date().timeIntervalSince1970 - m.cfg.lastUpdateCheck >= 24 * 3600 else { return }
+        }
+        guard case .success(let rel) = await UpdateCheck.fetch() else { return }
+        if !force { m.cfg.lastUpdateCheck = Date().timeIntervalSince1970 }
+        guard UpdateCheck.verdict(installed: Paths.appVersion, release: rel.tag) == .newer, info == nil else { return }
+        info = rel; newer = true; available = UpdateCheck.strip(rel.tag)
+        message = L("about.newer", UpdateCheck.strip(rel.tag), Paths.appVersion)
+    }
 
     func check() {
-        busy = true; message = L("about.checking"); info = nil; newer = false; downloaded = nil
+        busy = true; message = L("about.checking"); info = nil; available = nil; newer = false; downloaded = nil
         Task {
             let r = await UpdateCheck.fetch()
             busy = false
