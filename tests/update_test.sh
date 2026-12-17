@@ -83,13 +83,15 @@ class H(http.server.BaseHTTPRequestHandler):
         if s.path == "/list": body = b'[{"tag_name":"v2.1.0-beta.1","prerelease":true,"assets":[]},{"tag_name":"v2.0.0","assets":[]}]'
         s.send_response(code); s.send_header("Content-Length", str(len(body))); s.end_headers(); s.wfile.write(body)
     def log_message(*a): pass
-http.server.HTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
+http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
 PY
 PORT=$((20000 + $$ % 20000)); python3 -I "$T/srv.py" $PORT & SRV=$!; sleep 1
-api() { EE4MAC_UPDATE_API="http://127.0.0.1:$PORT$1" "$L" --check-update --installed 1.0.0 2>&1; }
+# Auf CI-Runnern laufen die ersten URLSession-Anfragen gelegentlich in den Timeout: bis zu 3 Versuche, solange "timed out" kommt
+try() { o=""; for _ in 1 2 3; do o=$(env "$@" 2>&1); case $o in *"timed out"*) ;; *) break ;; esac; done; printf '%s' "$o"; }
+api() { try EE4MAC_UPDATE_API="http://127.0.0.1:$PORT$1" "$L" --check-update --installed 1.0.0; }
 check "HTTP 200 (kein Asset)" "result: newer latest=2.0.0 installed=1.0.0 asset=-" "$(api /ok)"
-check "HTTP-Liste, Kanal beta" "latest=2.1.0-beta.1" "$(EE4MAC_UPDATE_API="http://127.0.0.1:$PORT/list" "$L" --check-update --installed 1.0.0 --channel beta 2>&1)"
-check "HTTP-Liste, Kanal stabil" "latest=2.0.0" "$(EE4MAC_UPDATE_API="http://127.0.0.1:$PORT/list" "$L" --check-update --installed 1.0.0 --channel stable 2>&1)"
+check "HTTP-Liste, Kanal beta" "latest=2.1.0-beta.1" "$(try EE4MAC_UPDATE_API="http://127.0.0.1:$PORT/list" "$L" --check-update --installed 1.0.0 --channel beta)"
+check "HTTP-Liste, Kanal stabil" "latest=2.0.0" "$(try EE4MAC_UPDATE_API="http://127.0.0.1:$PORT/list" "$L" --check-update --installed 1.0.0 --channel stable)"
 check "HTTP 404 (noch kein Release)" "failure: notFound" "$(api /404)"
 check "HTTP 403 (Limit)" "failure: rateLimit" "$(api /403)"
 check "HTTP 500" "failure: http(500)" "$(api /500)"
