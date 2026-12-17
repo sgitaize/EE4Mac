@@ -2,7 +2,7 @@
 # tools/check_export.sh [<ordner>] - Prüfungen für das öffentliche EE4Mac-Repo (Standard: aktueller Ordner).
 # Läuft am Ende von tools/export_release.sh und in GitHub Actions (.github/workflows/build.yml):
 #   1. keine Spiel-/NeoEE-Dateien (EXE/DLL/SSA/BIK/DLS/…), kein gelifteter Code
-#   2. Bundle-IDs nur de.simongutjahr.ee4mac*
+#   2. Bundle-IDs nur de.sgitaize.ee4mac*
 #   3. Pflichtdateien (LICENSE, README.md, README.en.md, CHANGELOG.md, VERSION X.Y.Z, .gitignore) und das Banner aus der README
 #   4. Geheimnisse: gitleaks (GITLEAKS=<programm> oder im PATH), sonst Muster-Suche
 # Exit 0 = alles grün.
@@ -17,13 +17,13 @@ if find "$dst" -path "$dst/.git" -prune -o \( -iname '*.exe' -o -iname '*.dll' -
 fi
 
 if grep -rnoE '(de|com|org|net|local)\.[a-z0-9-]+\.ee4mac[a-z0-9.-]*' --exclude-dir=.git "$dst" \
-     | grep -vE ':de\.simongutjahr\.ee4mac'; then
+     | grep -vE ':de\.(sgitaize|simongutjahr)\.ee4mac'; then
   echo "check_export: unerwartete Bundle-ID (s. o.)" >&2; fail=1
 fi
 
 for f in LICENSE README.md README.en.md CHANGELOG.md .gitignore VERSION; do [ -s "$dst/$f" ] || { echo "check_export: $f fehlt" >&2; fail=1; }; done
-if [ -s "$dst/VERSION" ] && ! tr -d ' \n' < "$dst/VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-  echo "check_export: VERSION ist nicht X.Y.Z" >&2; fail=1
+if [ -s "$dst/VERSION" ] && ! tr -d ' \n' < "$dst/VERSION" | grep -Eq  '^[0-9]+\.[0-9]+\.[0-9]+(-(beta|rc)\.[0-9]+)?$'; then
+  echo "check_export: VERSION ist nicht X.Y.Z[-beta.N|-rc.N]" >&2; fail=1
 fi
 # Bilder, die die READMEs einbinden, müssen im Repo liegen
 for r in README.md README.en.md; do

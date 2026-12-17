@@ -92,14 +92,26 @@ struct NavItem: View {
     }
 }
 
+/// kleines Schild „Beta“ (Vorabversion)
+struct BetaTag: View {
+    var body: some View {
+        Text(L("upd.beta").uppercased()).font(Retro.serif(10)).tracking(1.2).foregroundColor(Retro.panelLo)
+            .padding(.horizontal, 6).padding(.vertical, 2)
+            .background(RoundedRectangle(cornerRadius: 2).fill(Retro.bronze))
+            .accessibilityLabel(L("upd.beta"))
+    }
+}
+
 /// dezenter Hinweis oben im Inhaltsbereich: neue Version gefunden
 struct UpdateBanner: View {
     let version: String
+    var beta = false
     let action: () -> Void
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "arrow.down.circle.fill").font(.system(size: 14)).foregroundColor(Retro.bronze)
             Text(L("upd.banner", version)).font(Retro.serif(13)).tracking(0.5).foregroundStyle(Retro.gold).engraved()
+            if beta { BetaTag() }
             Spacer(minLength: 0)
             Button(L("upd.view"), action: action).buttonStyle(BronzeButton())
         }
@@ -143,7 +155,7 @@ struct ContentView: View {
             }.ignoresSafeArea().accessibilityHidden(true)
             VStack(spacing: 0) {
             if let v = up.available, m.page != .about {
-                UpdateBanner(version: v) { m.page = .about }
+                UpdateBanner(version: v, beta: up.availableBeta) { m.page = .about }
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
@@ -283,6 +295,11 @@ struct SettingsPage: View {
         Card(title: L("about.title"), icon: "arrow.triangle.2.circlepath") {
             Toggle(L("set.autoCheck"), isOn: $m.cfg.autoUpdateCheck)
             Hint(L("set.autoCheckHint"))
+            Groove()
+            FormRow(label: L("set.channel")) {
+                Segmented(selection: $m.cfg.updateChannel, options: [("stable", L("set.channelStable")), ("beta", L("set.channelBeta"))])
+            }
+            Hint(L("set.channelHint"))
         }
         Card(title: L("set.mouse"), icon: "computermouse") {
             Toggle(L("set.mouseRel"), isOn: $m.cfg.mouseRelative)
@@ -379,10 +396,10 @@ struct AboutPage: View {
     @ObservedObject var up: UpdateModel
     @State private var report = ""
     var body: some View {
-        PageHeader(title: L("about.title"), subtitle: Paths.versionText)
+        PageHeader(title: L("about.title"), subtitle: Paths.versionText + (UpdateCheck.parse(Paths.appVersion)?.pre != nil ? " · " + L("upd.beta") : ""))
         Card(title: L("about.check"), icon: "arrow.triangle.2.circlepath") {
             HStack(spacing: 10) {
-                Button(L("about.check")) { up.check() }.buttonStyle(BronzeButton()).disabled(up.busy)
+                Button(L("about.check")) { up.check(m.channel) }.buttonStyle(BronzeButton()).disabled(up.busy)
                 if up.busy && up.progress >= 0 { ProgressView(value: up.progress).frame(width: 140); Text(L("about.downloading", Int(up.progress * 100))).font(.system(size: 12)).foregroundColor(Retro.dim) }
             }
             if !up.message.isEmpty { Hint(up.message, color: up.newer ? Retro.text : Retro.dim) }

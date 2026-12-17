@@ -37,7 +37,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
- <key>CFBundleIdentifier</key><string>de.simongutjahr.ee4mac.setup</string>
+ <key>CFBundleIdentifier</key><string>de.sgitaize.ee4mac.setup</string>
  <key>CFBundleName</key><string>EE4Mac Setup</string>
  <key>CFBundleDisplayName</key><string>EE4Mac Setup</string>
  <key>CFBundleExecutable</key><string>EE4MacSetup</string>
@@ -71,7 +71,7 @@ cp installer/pkg/welcome.html installer/pkg/readme.html installer/pkg/license.ht
 pkgbuild --analyze --root "$STAGE" "$OUT/components.plist" >/dev/null
 plutil -replace 0.BundleIsRelocatable -bool NO "$OUT/components.plist"
 pkgbuild --root "$STAGE" --component-plist "$OUT/components.plist" \
-    --identifier de.simongutjahr.ee4mac.setup.pkg --version "$VER" \
+    --identifier de.sgitaize.ee4mac.setup.pkg --version "$VER" \
     --install-location /Applications --scripts "$SCRIPTS" "$OUT/setup-component.pkg"
 cat > "$OUT/distribution.xml" <<XML
 <?xml version="1.0" encoding="utf-8"?>
@@ -83,12 +83,12 @@ cat > "$OUT/distribution.xml" <<XML
     <options customize="never" require-scripts="false" hostArchitectures="arm64"/>
     <allowed-os-versions><os-version min="14.0"/></allowed-os-versions>
     <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
-    <choices-outline><line choice="default"><line choice="de.simongutjahr.ee4mac.setup.pkg"/></line></choices-outline>
+    <choices-outline><line choice="default"><line choice="de.sgitaize.ee4mac.setup.pkg"/></line></choices-outline>
     <choice id="default"/>
-    <choice id="de.simongutjahr.ee4mac.setup.pkg" visible="false" title="EE4Mac Setup">
-        <pkg-ref id="de.simongutjahr.ee4mac.setup.pkg"/>
+    <choice id="de.sgitaize.ee4mac.setup.pkg" visible="false" title="EE4Mac Setup">
+        <pkg-ref id="de.sgitaize.ee4mac.setup.pkg"/>
     </choice>
-    <pkg-ref id="de.simongutjahr.ee4mac.setup.pkg" version="$VER" onConclusion="none">setup-component.pkg</pkg-ref>
+    <pkg-ref id="de.sgitaize.ee4mac.setup.pkg" version="$VER" onConclusion="none">setup-component.pkg</pkg-ref>
 </installer-gui-script>
 XML
 rm -f "$PKG"

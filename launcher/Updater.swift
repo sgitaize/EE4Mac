@@ -7,7 +7,11 @@ import CryptoKit
 struct ReleaseInfo {
     var tag: String, name: String, notes: String, page: String
     var assetName: String?, assetURL: URL?, assetSize: Int = 0, sha256: String?
+    var prerelease = false          // GitHub-Flag prerelease oder Vorabkennung im Tag (1.1.0-beta.2)
 }
+
+/// Update-Kanal: stabil (nur Releases ohne Vorabkennung) oder Beta (auch Vorabversionen, z. B. 1.1.0-beta.2)
+enum UpdateChannel: String { case stable, beta }
 
 enum UpdateCheck {
     enum Failure: Error, Equatable { case notFound, rateLimit, http(Int), network(String), format }
@@ -59,26 +63,49 @@ enum UpdateCheck {
             r.assetSize = a["size"] as? Int ?? 0
             if let d = a["digest"] as? String, d.hasPrefix("sha256:") { r.sha256 = String(d.dropFirst(7)).lowercased() }
         }
-        // Entwürfe und Vorabversionen sind für Nutzer kein Update
+        r.prerelease = (o["prerelease"] as? Bool) == true || UpdateCheck.parse(tag)?.pre != nil
+        // Entwürfe sind für Nutzer kein Update
         if (o["draft"] as? Bool) == true { return nil }
         return r
     }
 
+    /// Antwort der GitHub-API: ein einzelnes Release (/releases/latest) oder eine Liste (/releases?per_page=20).
+    /// Entwürfe fallen immer weg; im Kanal stabil auch Vorabversionen; übrig bleibt das höchste Semver (Tags ohne Semver werden übersprungen).
+    /// nil = Antwort nicht lesbar; .some(nil) = nichts passend (Liste leer, nur Entwürfe/Vorabversionen).
+    static func pick(_ d: Data, channel: UpdateChannel) -> ReleaseInfo?? {
+        guard let j = try? JSONSerialization.jsonObject(with: d) else { return nil }
+        if j is [String: Any] {
+            guard let r = parseRelease(d) else { return nil }
+            return .some(channel == .stable && r.prerelease ? nil : r)
+        }
+        guard let arr = j as? [Any] else { return nil }
+        var best: ReleaseInfo?
+        for e in arr {
+            guard JSONSerialization.isValidJSONObject(e), let ed = try? JSONSerialization.data(withJSONObject: e),
+                  let r = parseRelease(ed), parse(r.tag) != nil else { continue }
+            if channel == .stable && r.prerelease { continue }
+            if let b = best, compare(installed: b.tag, release: r.tag) != -1 { continue }
+            best = r
+        }
+        return .some(best)
+    }
+
     /// Release-Quelle: EE4MAC_UPDATE_API = URL (http/https/file) oder Dateipfad mit Release-JSON (Tests), sonst GitHub.
-    static var source: URL {
+    static func source(_ channel: UpdateChannel) -> URL {
         if let e = Paths.env["EE4MAC_UPDATE_API"], !e.isEmpty {
             if let u = URL(string: e), u.scheme != nil { return u }
             return URL(fileURLWithPath: e)
         }
-        return URL(string: "https://api.github.com/repos/\(Paths.env["EE4MAC_UPDATE_REPO"] ?? Paths.repo)/releases/latest")!
+        return URL(string: "https://api.github.com/repos/\(Paths.env["EE4MAC_UPDATE_REPO"] ?? Paths.repo)/releases" + (channel == .beta ? "?per_page=20" : "/latest"))!
     }
 
-    static func fetch() async -> Result<ReleaseInfo, Failure> {
-        let url = source
+    static func fetch(_ channel: UpdateChannel = .stable) async -> Result<ReleaseInfo, Failure> {
+        let url = source(channel)
         do {
             if url.isFileURL {
                 guard let d = try? Data(contentsOf: url) else { return .failure(.notFound) }
-                guard let r = parseRelease(d) else { return .failure(.format) }
+                guard let p = pick(d, channel: channel) else { return .failure(.format) }
+                guard let r = p else { return .failure(.notFound) }
                 return .success(r)
             }
             var req = URLRequest(url: url)
@@ -90,7 +117,8 @@ enum UpdateCheck {
             if code == 404 { return .failure(.notFound) }
             if code == 403 || code == 429 { return .failure(.rateLimit) }
             guard code == 200 else { return .failure(.http(code)) }
-            guard let r = parseRelease(d) else { return .failure(.format) }
+            guard let p = pick(d, channel: channel) else { return .failure(.format) }
+            guard let r = p else { return .failure(.notFound) }
             return .success(r)
         } catch { return .failure(.network((error as NSError).localizedDescription)) }
     }
@@ -131,7 +159,7 @@ enum UpdateCheck {
     nonisolated(unsafe) private static var observers: [NSKeyValueObservation] = []
 
     /// Versteckter CLI-Schalter (Tests, ohne Fenster):
-    ///   launcher --check-update [--installed X.Y.Z] [--download]
+    ///   launcher --check-update [--installed X.Y.Z] [--channel stable|beta] [--download]
     /// Quelle per EE4MAC_UPDATE_API (Datei/URL), Zielordner per EE4MAC_DOWNLOAD_DIR.
     /// Ausgabe: eine Zeile "result: newer|same|ahead|unknown latest=… installed=… asset=…" oder "failure: …".
     /// Exit 0 bei Ergebnis, 1 bei Fehler, 2 bei misslungenem Download/Prüfsumme.
@@ -139,11 +167,12 @@ enum UpdateCheck {
         let inst = args.firstIndex(of: "--installed").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } ?? Paths.appVersion
         let sem = DispatchSemaphore(value: 0)
         var code: Int32 = 0
+        let ch = args.firstIndex(of: "--channel").flatMap { $0 + 1 < args.count ? UpdateChannel(rawValue: args[$0 + 1]) : nil } ?? UpdateChannel(rawValue: Settings.load().updateChannel) ?? .stable
         Task.detached {
-            switch await fetch() {
+            switch await fetch(ch) {
             case .success(let r):
                 let v = verdict(installed: inst, release: r.tag)
-                print("result: \(v) latest=\(strip(r.tag)) installed=\(inst) asset=\(r.assetName ?? "-") sha256=\(r.sha256 ?? "-")")
+                print("result: \(v) latest=\(strip(r.tag)) installed=\(inst) asset=\(r.assetName ?? "-") sha256=\(r.sha256 ?? "-") pre=\(r.prerelease) channel=\(ch.rawValue)")
                 if args.contains("--download"), v == .newer || v == .unknown {
                     switch await download(r) {
                     case .success(let p): print("downloaded: \(p)")
@@ -169,6 +198,7 @@ final class UpdateModel: ObservableObject {
     @Published var downloaded: String?
     /// Version eines still gefundenen Updates (Hinweisleiste); nil = nichts bekannt
     @Published var available: String?
+    @Published var availableBeta = false
 
     /// Start-Prüfung: still, höchstens 1x pro 24 h, nur wenn eingeschaltet und kein Entwicklerstand. Fehler werden ignoriert.
     /// EE_LAUNCHER_FORCE_CHECK=1 (Test) überspringt Entwicklerstand und Zeitgrenze und merkt sich nichts.
@@ -179,17 +209,17 @@ final class UpdateModel: ObservableObject {
             guard UpdateCheck.parse(Paths.appVersion) != nil else { return }
             guard Date().timeIntervalSince1970 - m.cfg.lastUpdateCheck >= 24 * 3600 else { return }
         }
-        guard case .success(let rel) = await UpdateCheck.fetch() else { return }
+        guard case .success(let rel) = await UpdateCheck.fetch(m.channel) else { return }
         if !force { m.cfg.lastUpdateCheck = Date().timeIntervalSince1970 }
         guard UpdateCheck.verdict(installed: Paths.appVersion, release: rel.tag) == .newer, info == nil else { return }
-        info = rel; newer = true; available = UpdateCheck.strip(rel.tag)
-        message = L("about.newer", UpdateCheck.strip(rel.tag), Paths.appVersion)
+        info = rel; newer = true; available = UpdateCheck.strip(rel.tag); availableBeta = rel.prerelease
+        message = L(rel.prerelease ? "about.newerBeta" : "about.newer", UpdateCheck.strip(rel.tag), Paths.appVersion)
     }
 
-    func check() {
-        busy = true; message = L("about.checking"); info = nil; available = nil; newer = false; downloaded = nil
+    func check(_ channel: UpdateChannel = .stable) {
+        busy = true; message = L("about.checking"); info = nil; available = nil; availableBeta = false; newer = false; downloaded = nil
         Task {
-            let r = await UpdateCheck.fetch()
+            let r = await UpdateCheck.fetch(channel)
             busy = false
             switch r {
             case .failure(.notFound): message = L("about.noRelease")
@@ -201,7 +231,7 @@ final class UpdateModel: ObservableObject {
                 info = rel
                 let v = Paths.appVersion
                 switch UpdateCheck.verdict(installed: v, release: rel.tag) {
-                case .newer, .unknown: newer = true; message = L("about.newer", UpdateCheck.strip(rel.tag), v)   // Entwicklerstand: Release anbieten
+                case .newer, .unknown: newer = true; message = L(rel.prerelease ? "about.newerBeta" : "about.newer", UpdateCheck.strip(rel.tag), v)   // Entwicklerstand: Release anbieten
                 case .ahead: message = L("about.ahead", v, UpdateCheck.strip(rel.tag))
                 case .same: message = L("about.upToDate", v)
                 }

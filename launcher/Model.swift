@@ -102,6 +102,7 @@ enum Planner {
 final class Model: ObservableObject {
     @Published var page: Page = .play
     @Published var cfg = Settings.load() { didSet { if cfg != oldValue { cfg.save() } } }
+    var channel: UpdateChannel { UpdateChannel(rawValue: cfg.updateChannel) ?? .stable }
     @Published var screen = ScreenSpec()
     @Published var running: GameKind?
     @Published var pid: Int32 = 0

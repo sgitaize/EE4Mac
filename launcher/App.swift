@@ -65,10 +65,11 @@ struct EE4MacLauncherApp: App {
 
     init() {
         let args = CommandLine.arguments
+        if Paths.env["EE_LAUNCHER_SNAPSHOT"] == nil, !args.contains("--migrate") { Paths.migrateLegacyDefaults() }   // alte Bundle-ID de.simongutjahr.ee4mac
         if args.contains("--dry-run") { dryRun(args) }
         if args.contains("--check-update") { UpdateCheck.cli(args) }
         if args.contains("--bugreport-test") { BugReport.cli() }
-        if args.contains("--migrate") { print("migriert: \(Paths.migrateOldData())"); exit(0) }
+        if args.contains("--migrate") { print("migriert: \(Paths.migrateOldData()) defaults: \(Paths.migrateLegacyDefaults())"); exit(0) }
         if args.contains("--hung-test") { HungGame.cli(args) }
     }
 

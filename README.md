@@ -70,6 +70,12 @@ diese Entscheidung einmal bewusst.
 Spiel (wie bei der Erstinstallation). Spielstände und Einstellungen bleiben erhalten. Die Versionsnummer steht im Launcher unter
 **Info** und in der App-Info im Finder.
 
+**Beta-Kanal:** Unter **Einstellungen › Info & Updates › Update-Kanal** lässt sich zwischen *Stabil* (Standard) und *Beta* wählen.
+*Stabil* bietet nur fertige Releases an. *Beta* bietet zusätzlich Vorabversionen (z. B. `1.1.0-beta.2`) zum frühen Testen an; sie sind in
+der Leiste und auf der Info-Seite als „Beta“ gekennzeichnet. Wer auf einer Beta ist und zu *Stabil* zurückwechselt, bekommt die nächste fertige
+Version, sobald sie erscheint (`1.1.0` ist neuer als `1.1.0-beta.2`). Beta-Releases entstehen aus dem Branch `beta` per Tag
+`vX.Y.Z-beta.N` (bzw. `-rc.N`) und sind auf GitHub als *Pre-release* markiert; normale Tags `vX.Y.Z` sind stabile Releases.
+
 **Daten und Logs:** Spielstände und Einstellungen unter `~/Library/Application Support/EE4Mac/ee` (Zeitalter der Eroberungen: `…/aoc`),
 Logs unter `~/Library/Logs/EE4Mac`. Deinstallieren: `EE4Mac.app` und `EE4Mac Setup.app` in den Papierkorb, bei Bedarf die beiden
 Ordner dazu (der Ordner `…/EE4Mac/Spiel` enthält die vorbereiteten Spieldateien). Dein GOG-Installer und `NeoEE_Setup.exe` werden nicht verändert.

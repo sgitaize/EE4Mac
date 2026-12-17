@@ -91,7 +91,7 @@ cat > $c/Info.plist <<PL
 <plist version="1.0"><dict>
   <key>CFBundleName</key><string>EE4Mac</string>
   <key>CFBundleDisplayName</key><string>EE4Mac</string>
-  <key>CFBundleIdentifier</key><string>de.simongutjahr.ee4mac</string>
+  <key>CFBundleIdentifier</key><string>de.sgitaize.ee4mac</string>
   <key>CFBundleExecutable</key><string>EE4Mac</string>
   <key>CFBundleIconFile</key><string>icon</string>
   <key>CFBundlePackageType</key><string>APPL</string>

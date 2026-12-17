@@ -1,12 +1,17 @@
-# EE4Mac – Release. Läuft nur, wenn ein Tag vX.Y.Z gepusht wird (der Tag muss zur Datei VERSION passen).
+# EE4Mac – Release. Läuft nur, wenn ein Tag vX.Y.Z, vX.Y.Z-beta.N oder vX.Y.Z-rc.N gepusht wird (der Tag muss zur Datei VERSION passen).
+# Tags mit Vorabkennung (-beta.N / -rc.N) werden als GitHub-„Pre-release“ angelegt (prerelease=true): Nutzer im Launcher-Kanal
+# „Beta“ bekommen sie angeboten, der Kanal „Stabil“ nicht. Normale Tags sind stabile Releases.
 # Baut Kit und Installer wie build.yml (tools/ci_kit.sh) und legt ein GitHub-Release mit EE4Mac-Installer.pkg und
 # EE4Mac-Kit-<version>.zip an. Die Release-Notizen stammen aus CHANGELOG.md (Abschnitt „## [X.Y.Z]“).
-# Der Launcher (Info › Nach Updates suchen) liest genau dieses Release: /repos/sgitaize/EE4Mac/releases/latest.
+# Der Launcher (Info › Nach Updates suchen) liest die Releases: Stabil = /repos/sgitaize/EE4Mac/releases/latest, Beta = /releases?per_page=20.
 name: Release
 
 on:
   push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-beta.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+'
 
 permissions:
   contents: write
@@ -56,12 +61,22 @@ jobs:
         run: |
           v=${GITHUB_REF_NAME#v}
           awk -v v="$v" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
-          [ -s "$RUNNER_TEMP/notes.md" ] || { echo "CHANGELOG.md hat keinen Abschnitt für $v"; exit 1; }
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+            case "$v" in
+              *-*) printf 'Vorabversion %s (Beta-Kanal), nicht für den Alltag gedacht.\nPre-release %s (beta channel), not meant for everyday use.\n' "$v" "$v" > "$RUNNER_TEMP/notes.md" ;;
+              *) echo "CHANGELOG.md hat keinen Abschnitt für $v"; exit 1 ;;
+            esac
+          fi
       - name: Release anlegen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           v=${GITHUB_REF_NAME#v}
+          case "$v" in
+            *-*) kind="--prerelease --latest=false" ;;   # Vorabkennung: Pre-release, nie „Latest“
+            *) kind="--latest" ;;
+          esac
+          # shellcheck disable=SC2086
           gh release create "$GITHUB_REF_NAME" \
             build/release/EE4Mac-Installer.pkg "build/release/EE4Mac-Kit-$v.zip" \
-            --title "EE4Mac $v" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+            --title "EE4Mac $v" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag $kind

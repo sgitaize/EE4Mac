@@ -15,7 +15,7 @@ Erste öffentliche Version. First public release.
 - **Setup:** GOG-Installer (oder -Ordner) als Besitznachweis + `NeoEE_Setup.exe` (vom Nutzer selbst von neoee.net geladen) +
   optional deutscher Patch; Sprachen Deutsch und Englisch. Dateien werden per SHA-256 geprüft, Bauzeit etwa 15 bis 45 Minuten.
 - **Launcher:** Spielwahl, Bildschirm/Auflösung/Retina/Bildrate automatisch, Einstellungen, Mehrspieler (LAN und über Tailscale/VPN),
-  Info & Updates (Suche gegen die GitHub-Releases, Prüfsumme des Pakets), Fehlerbericht, hängendes Spiel beenden.
+  Info & Updates (Suche gegen die GitHub-Releases, Prüfsumme des Pakets; Update-Kanal Stabil oder Beta für Vorabversionen), Fehlerbericht, hängendes Spiel beenden.
 - **Mehrspieler:** Mac gegen Mac im LAN und über Tailscale, Grundspiel und Zeitalter der Eroberungen; Lockstep-Abgleich
   über mehrere 12-Minuten-Partien ohne Abweichung getestet. LAN-Suche zusätzlich per Unicast, weil WLAN Broadcasts verliert.
 - **Musik:** nutzt die GS-Instrumente von macOS; keine Microsoft-Datei nötig.
@@ -29,7 +29,7 @@ Erste öffentliche Version. First public release.
 - **Setup:** GOG installer (or folder) as proof of ownership + `NeoEE_Setup.exe` (downloaded by you from neoee.net) + optional
   German patch; German and English. Files are verified by SHA-256; building takes about 15 to 45 minutes.
 - **Launcher:** game choice, automatic screen/resolution/Retina/frame rate, settings, multiplayer (LAN and over Tailscale/VPN),
-  About & Updates (checks GitHub releases, verifies the package checksum), bug report, quit a hung game.
+  About & Updates (checks GitHub releases, verifies the package checksum; Stable or Beta update channel for pre-releases), bug report, quit a hung game.
 - **Multiplayer:** Mac vs Mac over LAN and Tailscale, base game and Art of Conquest; lockstep verified over several 12-minute games
   with no divergence. LAN search also sent as unicast because Wi-Fi drops broadcasts.
 - **Music:** uses macOS's GS instruments; no Microsoft file needed.

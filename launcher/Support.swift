@@ -68,6 +68,20 @@ enum Paths {
     static var versionText: String { "EE4Mac " + appVersion }
     static let repo = "sgitaize/EE4Mac"
     static let projectURL = "https://github.com/sgitaize/EE4Mac"
+    /// Frühere Bundle-ID (bis vor dem ersten öffentlichen Release); ihre gespeicherten Einstellungen werden übernommen.
+    static let legacyDefaultsDomain = "de.simongutjahr.ee4mac"
+    /// Einmalig: Einstellungen aus der alten UserDefaults-Domain in die aktuelle kopieren, Schlüssel für Schlüssel und nur, was in der
+    /// neuen Domain noch fehlt (die alte Domain bleibt unverändert). Gibt die Zahl der kopierten Schlüssel zurück.
+    /// EE4MAC_LEGACY_DOMAIN überschreibt die alte Domain (Test).
+    @discardableResult
+    static func migrateLegacyDefaults() -> Int {
+        let dom = env["EE4MAC_LEGACY_DOMAIN"].flatMap { $0.isEmpty ? nil : $0 } ?? legacyDefaultsDomain
+        let ud = UserDefaults.standard
+        guard Bundle.main.bundleIdentifier != dom, let old = ud.persistentDomain(forName: dom) else { return 0 }
+        var n = 0
+        for (k, v) in old where k.hasPrefix("ee4mac.") && ud.object(forKey: k) == nil { ud.set(v, forKey: k); n += 1 }
+        return n
+    }
     static var cache: String { home + "/Library/Caches/EE4Mac" }
 }
 
@@ -124,6 +138,7 @@ struct Settings: Codable, Equatable {
     var vpnHost = ""                // Beitreten: Tailscale-Adresse des Spielleiters (IPv4)
     var autoUpdateCheck = true      // beim Start still nach Updates suchen (höchstens 1x pro 24 h)
     var lastUpdateCheck = 0.0       // Zeitstempel der letzten erfolgreichen Prüfung (Sekunden seit 1970)
+    var updateChannel = "stable"    // stable | beta (Beta: auch Vorabversionen anbieten)
 
     init() {}
     /// Tolerant: ältere gespeicherte Einstellungen ohne die neuen Felder bleiben gültig.
@@ -137,6 +152,7 @@ struct Settings: Codable, Equatable {
         musicGain = get(.musicGain, z.musicGain); gmdls = get(.gmdls, z.gmdls)
         vpnOn = get(.vpnOn, z.vpnOn); vpnRole = get(.vpnRole, z.vpnRole); vpnHost = get(.vpnHost, z.vpnHost)
         autoUpdateCheck = get(.autoUpdateCheck, z.autoUpdateCheck); lastUpdateCheck = get(.lastUpdateCheck, z.lastUpdateCheck)
+        updateChannel = get(.updateChannel, z.updateChannel)
     }
 
     static let key = "ee4mac.settings"

@@ -3,13 +3,13 @@
 #           + gitleaks (Ordner + Verlauf)
 #   kit:    tools/ci_kit.sh auf macOS arm64 – Kit und unsigniertes Installer-Paket als Artefakt; dazu der Updater-Test
 #           (tests/update_test.sh, Fake-Release-JSON, kein Netz)
-# Das Veröffentlichen eines Releases (Tag vX.Y.Z) steht in release.yml. Signieren/Notarisieren ist nicht eingerichtet
+# Das Veröffentlichen eines Releases (Tag vX.Y.Z bzw. vX.Y.Z-beta.N) steht in release.yml. Signieren/Notarisieren ist nicht eingerichtet
 # (EE4Mac ist unsigniert, siehe README).
 name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, beta]   # beta: Branch für frühe Versionen (Beta-Kanal des Launchers), Releases daraus per Tag vX.Y.Z-beta.N
     paths-ignore: ['docs/**', '**/*.md']
   pull_request:
     paths-ignore: ['docs/**', '**/*.md']

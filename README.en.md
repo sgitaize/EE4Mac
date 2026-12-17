@@ -66,6 +66,12 @@ and the package is built by GitHub Actions from exactly this code. "Open Anyway"
 to `~/Downloads` and verifies its checksum. Opening the package makes the setup rebuild the app from your game (as on first install).
 Saved games and settings are kept. The version number is shown in the launcher under **Info** and in the app's Finder info.
 
+**Beta channel:** Under **Settings › Info & Updates › Update channel** you can choose between *Stable* (default) and *Beta*. *Stable*
+only offers finished releases. *Beta* also offers pre-releases (for example `1.1.0-beta.2`) for early testing; they are marked "Beta" in
+the update bar and on the Info page. If you are on a beta and switch back to *Stable*, you get the next final version as soon as it is
+released (`1.1.0` is newer than `1.1.0-beta.2`). Beta releases are built from the `beta` branch by tags `vX.Y.Z-beta.N` (or `-rc.N`) and
+are marked as *Pre-release* on GitHub; regular `vX.Y.Z` tags are stable releases.
+
 **Data and logs:** saved games and settings in `~/Library/Application Support/EE4Mac/ee` (Art of Conquest: `…/aoc`), logs in
 `~/Library/Logs/EE4Mac`. To uninstall, move `EE4Mac.app` and `EE4Mac Setup.app` to the Trash, plus the two folders if you like (the
 folder `…/EE4Mac/Spiel` holds the prepared game files). Your GOG installer and `NeoEE_Setup.exe` are never modified.
