@@ -37,12 +37,16 @@ copy of the game, and linked against our own Windows runtime. The result is **on
 | **Xcode Command Line Tools** | to compile on your Mac. The setup checks for them and installs them on request (`xcode-select --install`). Full Xcode is not needed. |
 | **GOG version** | the GOG installer `setup_empire_earth_gold_….exe` (or an installed GOG folder) as proof that you own the game. A G2A key is redeemed at GOG; you then download the installer there. |
 | **NeoEE** | `NeoEE_Setup.exe` (NeoEE 2.0.0.5), **downloaded by you** from [neoee.net](https://www.neoee.net). EE4Mac downloads nothing. |
-| **German patch** (optional) | `EmpireEarth_GerPatchV2.exe` for German voices and campaigns |
+| **German patch** (optional, German only) | `EmpireEarth_GerPatchV2.exe` for German voices and campaigns. If you have it (e.g. from the Empire Earth community) put it in Downloads; there is no download link here. Without it: German menus and texts, English voices. |
 
-The setup verifies every file by SHA-256 and tells you exactly what is missing or wrong. Languages: **German and English**. The
+The setup looks for the files itself (Downloads, Desktop, Spotlight; otherwise drag & drop), verifies them and tells you exactly what is missing
+or wrong. Languages: **German and English** (menus and game; preselected from the system language). More languages are planned
+(the NeoEE language server is currently unreachable). The
 **Steam version** is **untested**; the supported route is GOG.
 
 ## Installation
+
+**Detailed guide with pictures: [docs/INSTALL.en.md](docs/INSTALL.en.md)** (short version here).
 
 1. Download **`EE4Mac-Installer.pkg`** from the [Releases](https://github.com/sgitaize/EE4Mac/releases).
 2. **Double-click the package.** EE4Mac is deliberately not notarized by Apple (see below), so macOS blocks it on first open. Then:

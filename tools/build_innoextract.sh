@@ -13,6 +13,7 @@ URL=https://constexpr.org/innoextract/files/innoextract-$VER.tar.gz
 SHA=6344a69fc1ed847d4ed3e272e0da5998948c6b828cb7af39c6321aba6cf88126
 [ -x "$D/innoextract" ] && [ "${1:-}" != rebuild ] && { echo "$D/innoextract"; exit 0; }
 export MACOSX_DEPLOYMENT_TARGET=14.0
+[ -n "${DEPS_TOOLS:-}" ] && export PATH="$DEPS_TOOLS:$PATH"   # cmake/ninja aus dem CI-Werkzeugordner (wie build_deps.sh)
 BREW=/opt/homebrew
 mkdir -p "$D"; cd "$D"
 if [ ! -f src.tgz ]; then

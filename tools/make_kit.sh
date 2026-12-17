@@ -52,7 +52,7 @@ rm -rf "$KIT"
 mkdir -p "$KIT"/{tools,src/fix,analysis,rt,py,app} "$KIT"/vendor/pcrecomp/runtime/recomp32
 cp installer/kit/build.sh installer/kit/hashes.txt installer/kit/hashes-*.txt "$KIT"/
 mkdir -p "$KIT"/bin "$KIT"/licenses/innoextract
-[[ -x $ROOT/build/innoextract/innoextract ]] || "$ROOT"/tools/build_innoextract.sh >/dev/null
+[[ -x $ROOT/build/innoextract/innoextract ]] || "$ROOT"/tools/build_innoextract.sh >&2
 cp $ROOT/build/innoextract/innoextract "$KIT"/bin/
 cp $ROOT/build/innoextract/LICENSE "$KIT"/licenses/innoextract/LICENSE
 cp tools/prepare_game.sh "$KIT"/tools/
