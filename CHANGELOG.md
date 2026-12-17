@@ -3,7 +3,7 @@
 Die Versionsnummer steht in `VERSION` (eine Quelle). Release-Tag = `v` + Version. Der Abschnitt zur Version ist zugleich die
 Release-Notiz auf GitHub (`release.yml`).
 
-## [1.0.0] - Entwurf (Datum beim Release eintragen)
+## [1.0.0] - 2026-12-18
 
 Erste öffentliche Version. First public release.
 
