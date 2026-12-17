@@ -30,8 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @MainActor func testDriver() {
         guard let m = model else { return }
         let env = Paths.env
-        if let pg = env["EE_SETUP_PAGE"], let i = Int(pg), let p = Page(rawValue: i) { m.goTo(p)
-            if Paths.demo != nil && p == .done { m.elapsed = 1043; m.state = .done(m.targetApp.path) } }
+        if let pg = env["EE_SETUP_PAGE"], let i = Int(pg), let p = Page(rawValue: i) { m.goTo(p) }
         if env["EE_SETUP_AUTO"] == "1" {
             func step() {
                 guard m.page.rawValue < Page.build.rawValue else { return }

@@ -160,7 +160,6 @@ struct SourceRow: View {
     let kind: InputKind
     let title: String, hint: String
     var optional = false
-    var badge: String? = nil
     var url: URL? { switch kind { case .gog: return m.gog; case .neoee: return m.neoee; case .german: return m.german } }
     var state: InputState { switch kind { case .gog: return m.gogState; case .neoee: return m.neoeeState; case .german: return m.germanState } }
     var body: some View {
@@ -173,8 +172,7 @@ struct SourceRow: View {
                 case .bad: StatusIcon(level: .fail).frame(width: 18)
                 }
                 Text(title).font(.system(size: 13, weight: .semibold))
-                if let b = badge { Text(b).font(.system(size: 11)).foregroundColor(.secondary) }
-                else if optional { Text(tr("optional", "optional")).font(.system(size: 11)).foregroundColor(.secondary) }
+                if optional { Text(tr("optional", "optional")).font(.system(size: 11)).foregroundColor(.secondary) }
                 Spacer()
                 if url != nil { Button(tr("Entfernen", "Remove")) { m.clear(kind) }.controlSize(.small) }
                 Button(tr("Wählen …", "Choose …")) { m.choose(kind) }.controlSize(.small)
@@ -188,41 +186,23 @@ struct SourceRow: View {
             case .none: EmptyView()
             }
         }
-        .onDrop(of: [.fileURL], isTargeted: nil) { providers in dropProviders(providers) { m.handleDrop($0, as: kind) }; return true }
     }
-}
-
-/// Abgelegte Datei-URLs aus Drag & Drop einsammeln
-func dropProviders(_ providers: [NSItemProvider], _ done: @escaping ([URL]) -> Void) {
-    var urls: [URL] = []; let g = DispatchGroup()
-    for p in providers {
-        g.enter()
-        p.loadItem(forTypeIdentifier: "public.file-url", options: nil) { item, _ in
-            if let d = item as? Data, let u = URL(dataRepresentation: d, relativeTo: nil) { DispatchQueue.main.async { urls.append(u); g.leave() } }
-            else { g.leave() }
-        }
-    }
-    g.notify(queue: .main) { done(urls) }
 }
 
 struct GameView: View {
     @ObservedObject var m: Model
-    @State private var dropTargeted = false
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Heading(tr("Spieldateien", "Game files"), tr("Das Setup sucht die Dateien selbst (Downloads, Schreibtisch, Spotlight). Sonst ziehen Sie sie einfach in dieses Fenster. Es wird nichts hochgeladen.", "Setup looks for the files itself (Downloads, Desktop, Spotlight). Otherwise just drag them into this window. Nothing is uploaded."))
+            Heading(tr("Spieldateien", "Game files"), tr("Wählen Sie Ihre eigenen Dateien. Es wird nichts hochgeladen; alles bleibt auf diesem Mac.", "Choose your own files. Nothing is uploaded; everything stays on this Mac."))
             VStack(alignment: .leading, spacing: 11) {
                 SourceRow(m: m, kind: .gog, title: tr("GOG-Installer oder installierter GOG-Ordner", "GOG installer or installed GOG folder"),
-                          hint: m.searching ? tr("wird gesucht …", "searching …") : "setup_empire_earth_gold_….exe")
-                SourceRow(m: m, kind: .neoee, title: "NeoEE_Setup.exe (NeoEE 2.0.0.5)",
-                          hint: m.searching ? tr("wird gesucht …", "searching …") : tr("noch nicht gefunden", "not found yet"))
+                          hint: "setup_empire_earth_gold_….exe")
+                HStack(alignment: .top, spacing: 8) {
+                    SourceRow(m: m, kind: .neoee, title: "NeoEE_Setup.exe (NeoEE 2.0.0.5)", hint: tr("noch nicht gewählt", "not chosen yet"))
+                }
                 HStack(spacing: 4) {
                     Text(tr("Noch nicht geladen?", "Not downloaded yet?")).font(.system(size: 11)).foregroundColor(.secondary)
                     Link("www.neoee.net", destination: Paths.neoeeURL).font(.system(size: 11))
-                    Text("·").foregroundColor(.secondary)
-                    Link("GOG: Empire Earth Gold Edition", destination: Paths.gogURL).font(.system(size: 11))
-                    Spacer()
-                    Button(tr("Erneut suchen", "Search again")) { m.autoFind() }.controlSize(.small).disabled(m.searching)
                 }.padding(.leading, 26)
                 HStack(spacing: 10) {
                     Text(tr("Spielsprache", "Game language")).font(.system(size: 13, weight: .semibold)).padding(.leading, 26)
@@ -230,17 +210,9 @@ struct GameView: View {
                         .pickerStyle(.segmented).frame(width: 190).labelsHidden()
                 }
                 if m.lang == "de" {
-                    SourceRow(m: m, kind: .german, title: tr("German Patch V2 (deutsche Sprachausgabe)", "German Patch V2 (German voices)"),
-                              hint: m.searching ? tr("wird gesucht …", "searching …") : tr("nicht gefunden – ohne ihn bleibt die Sprachausgabe englisch", "not found – without it voices stay English"),
-                              badge: tr("empfohlen", "recommended"))
-                    if m.german == nil {
-                        Text(tr("Ohne den German Patch bekommen Sie deutsche Menüs und Texte, aber englische Sprachausgabe und Kampagnen. Den Patch (EmpireEarth_GerPatchV2.exe) haben Sie evtl. aus der Empire-Earth-Community; legen Sie ihn in Downloads und wählen „Erneut suchen“.", "Without the German Patch you get German menus and texts, but English voices and campaigns. The patch (EmpireEarth_GerPatchV2.exe) may come from the Empire Earth community; put it in Downloads and press “Search again”."))
-                            .font(.system(size: 11)).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true).padding(.leading, 26)
-                    }
-                } else {
-                    Text(tr("Englisch braucht keinen Patch.", "English needs no patch.")).font(.system(size: 11)).foregroundColor(.secondary).padding(.leading, 26)
+                    SourceRow(m: m, kind: .german, title: tr("German Patch V2 (Sprachausgabe)", "German Patch V2 (voices)"),
+                              hint: "EmpireEarth_GerPatchV2.exe", optional: true)
                 }
-                if let n = m.dropNote { Text(n).font(.system(size: 11)).foregroundColor(Style.failColor).padding(.leading, 26) }
             }
             Divider().padding(.vertical, 10)
             HStack {
@@ -253,8 +225,6 @@ struct GameView: View {
                 .font(.system(size: 11)).foregroundColor(.secondary)
             Spacer()
         }
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Style.accent, lineWidth: dropTargeted ? 2 : 0).padding(-8))
-        .onDrop(of: [.fileURL], isTargeted: $dropTargeted) { providers in dropProviders(providers) { m.handleDrop($0) }; return true }
     }
 }
 

@@ -38,15 +38,12 @@ deiner eigenen Kopie des Spiels statisch nach ARM64 übersetzt und gegen eine ei
 | **Xcode Command Line Tools** | zum Übersetzen auf deinem Mac. Das Setup prüft das und installiert sie auf Knopfdruck (`xcode-select --install`). Das volle Xcode ist nicht nötig. |
 | **GOG-Version** | der GOG-Installer `setup_empire_earth_gold_….exe` (oder ein installierter GOG-Ordner) als Nachweis, dass du das Spiel besitzt. Ein G2A-Key wird bei GOG eingelöst, den Installer lädst du dann dort. |
 | **NeoEE** | `NeoEE_Setup.exe` (NeoEE 2.0.0.5), **von dir selbst** geladen von [neoee.net](https://www.neoee.net). EE4Mac lädt nichts herunter. |
-| **Deutscher Patch** (optional, nur für Deutsch) | `EmpireEarth_GerPatchV2.exe` für deutsche Sprachausgabe und Kampagnen. Wer ihn hat (z. B. aus der Empire-Earth-Community), legt ihn in Downloads; hier gibt es keinen Download-Link. Ohne ihn: deutsche Menüs und Texte, englische Sprachausgabe. |
+| **Deutscher Patch** (optional) | `EmpireEarth_GerPatchV2.exe` für deutsche Sprachausgabe und Kampagnen |
 
-Das Setup sucht die Dateien selbst (Downloads, Schreibtisch, Spotlight; sonst per Drag & Drop), prüft sie und sagt dir genau, was fehlt oder
-nicht passt. Sprachen: **Deutsch und Englisch** (Menüs und Spiel; vorausgewählt nach der Systemsprache). Weitere Sprachen sind geplant
-(der NeoEE-Sprachserver ist derzeit nicht erreichbar). Die **Steam-Version** ist **ungetestet**; unterstützt wird zunächst der Weg über GOG.
+Das Setup prüft jede Datei per SHA-256 und sagt dir genau, was fehlt oder nicht passt. Sprachen: **Deutsch und Englisch**
+(weitere folgen vielleicht). Die **Steam-Version** ist **ungetestet**; unterstützt wird zunächst der Weg über GOG.
 
 ## Installation
-
-**Ausführliche Anleitung mit Bildern: [docs/INSTALL.md](docs/INSTALL.md)** (Kurzfassung hier).
 
 1. **`EE4Mac-Installer.pkg`** aus den [Releases](https://github.com/sgitaize/EE4Mac/releases) laden.
 2. **Doppelklick auf das Paket.** Weil EE4Mac nicht bei Apple notarisiert ist (bewusst – siehe unten), blockiert macOS das Paket
