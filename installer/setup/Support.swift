@@ -11,8 +11,11 @@ func tr(_ de: String, _ en: String) -> String { uiGerman ? de : en }
 
 enum Paths {
     static let env = ProcessInfo.processInfo.environment
-    static let home = FileManager.default.homeDirectoryForCurrentUser
+    /// Demo-Modus (EE_SETUP_DEMO=1|clt): feste Beispielwerte statt Systemabfragen, für die Bilder der Anleitung (tools/make_guide_shots.sh)
+    static let demo: String? = ProcessInfo.processInfo.environment["EE_SETUP_DEMO"]
+    static let home = demo != nil ? URL(fileURLWithPath: "/Users/name") : FileManager.default.homeDirectoryForCurrentUser
     static let appName = "EE4Mac.app"
+    static let gogURL = URL(string: "https://www.gog.com/game/empire_earth_gold_edition")!
     static let neoeeURL = URL(string: "https://www.neoee.net")!
     /// Standard-Ablage der vorbereiteten Spielordner (EmpireEarth, EmpireEarth-AoC)
     static var defaultGame: URL {
@@ -41,7 +44,7 @@ enum Paths {
 
 enum InputState: Equatable { case none, checking, ok(String), bad(String) }
 
-enum InputKind: String { case gog, neoee, german }
+enum InputKind: String, CaseIterable { case gog, neoee, german }
 
 /// Schnellprüfung einer Eingabe; läuft im Hintergrund. Antwort: "OK Text" oder "FEHLER Text".
 func checkInput(_ kind: InputKind, _ url: URL) -> InputState {
@@ -62,7 +65,11 @@ func checkInput(_ kind: InputKind, _ url: URL) -> InputState {
 
 /// Die Meldungen des Skripts sind deutsch; für die englische Oberfläche die bekannten übersetzen.
 func localized(_ de: String) -> String {
-    if uiGerman { return de }
+    if uiGerman {   // das Skript schreibt ASCII (ohne Umlaute)
+        var t = de
+        for (a, b) in [("geprueft", "geprüft"), ("Benoetigt", "Benötigt"), ("enthaelt", "enthält"), ("noetig", "nötig"), ("zugehoerigen", "zugehörigen")] { t = t.replacingOccurrences(of: a, with: b) }
+        return t
+    }
     let map: [(String, String)] = [
         ("installierter Ordner (Grundspiel + Zeitalter der Eroberungen)", "installed folder (base game + The Art of Conquest)"),
         ("GOG-Installer Empire Earth Gold Edition erkannt", "GOG installer for Empire Earth Gold Edition recognised"),
@@ -86,13 +93,47 @@ func localized(_ de: String) -> String {
     return de
 }
 
-/// Sucht im Downloads-Ordner nach den üblichen Dateinamen (neueste zuerst)
-func findDownload(_ prefix: String) -> URL? {
+/// Dateinamen-Muster der drei Eingaben (Kleinschreibung, Präfix)
+func namePrefix(_ kind: InputKind) -> String {
+    switch kind {
+    case .gog: return "setup_empire_earth_gold"
+    case .neoee: return "neoee_setup"
+    case .german: return "empireearth_gerpatch"
+    }
+}
+
+/// Sucht die Datei zuerst in Downloads, Schreibtisch und Dokumenten, danach per Spotlight (mdfind nach Dateiname).
+/// GOG: auch ein installierter Ordner "Empire Earth Gold" in ~/GOG Games / Applications. Neueste Datei zuerst.
+func findInput(_ kind: InputKind) -> URL? {
     let fm = FileManager.default
-    guard let names = try? fm.contentsOfDirectory(atPath: Paths.downloads.path) else { return nil }
-    let hits = names.filter { $0.lowercased().hasPrefix(prefix.lowercased()) && $0.lowercased().hasSuffix(".exe") }
-    func mod(_ n: String) -> Date { (try? fm.attributesOfItem(atPath: Paths.downloads.appendingPathComponent(n).path)[.modificationDate] as? Date) ?? .distantPast }
-    return hits.sorted { mod($0) > mod($1) }.first.map { Paths.downloads.appendingPathComponent($0) }
+    let prefix = namePrefix(kind)
+    func mod(_ u: URL) -> Date { (try? fm.attributesOfItem(atPath: u.path)[.modificationDate] as? Date) ?? .distantPast }
+    var hits: [URL] = []
+    let home = Paths.home
+    let dirs = [Paths.downloads, home.appendingPathComponent("Desktop"), home.appendingPathComponent("Documents")]
+    for d in dirs {
+        guard let names = try? fm.contentsOfDirectory(atPath: d.path) else { continue }
+        for n in names where n.lowercased().hasPrefix(prefix) && n.lowercased().hasSuffix(".exe") { hits.append(d.appendingPathComponent(n)) }
+    }
+    if hits.isEmpty, Paths.env["EE_SETUP_NOSPOTLIGHT"] != "1" {
+        let (_, out) = Sys.run("/usr/bin/mdfind", ["-onlyin", home.path, "kMDItemFSName == '\(prefix)*.exe'c"])
+        for l in out.split(separator: "\n") {
+            let u = URL(fileURLWithPath: String(l))
+            if !u.path.contains("/Library/") && !u.path.contains("/.Trash/") && fm.fileExists(atPath: u.path) { hits.append(u) }
+        }
+    }
+    return hits.sorted { mod($0) > mod($1) }.first
+}
+
+/// Ordnet eine abgelegte Datei einer Eingabe zu: erst nach Namen, sonst (Ordner = GOG) durch Probieren der Prüfungen.
+func classifyDropped(_ u: URL) -> InputKind? {
+    var isDir: ObjCBool = false
+    FileManager.default.fileExists(atPath: u.path, isDirectory: &isDir)
+    if isDir.boolValue { return .gog }
+    let n = u.lastPathComponent.lowercased()
+    for k in [InputKind.gog, .neoee, .german] where n.hasPrefix(namePrefix(k)) { return k }
+    for k in [InputKind.neoee, .german, .gog] { if case .ok = checkInput(k, u) { return k } }
+    return nil
 }
 
 // MARK: - Systemprüfung

@@ -147,7 +147,7 @@ enum Strings {
         "about.saves": ["Spielstände zeigen", "Show saved games"],
         "about.savesOf": ["Spielstände: %@", "Saved games: %@"],
         "about.report": ["Fehlerbericht erstellen", "Create bug report"],
-        "about.reportHint": ["Packt die Logs (~/Library/Logs/EE4Mac) und Systemdaten in eine Zip-Datei auf dem Schreibtisch und zeigt sie im Finder. Nichts wird automatisch gesendet; hänge die Datei an ein GitHub-Issue oder eine Mail.", "Packs the logs (~/Library/Logs/ee-recomp*.log) and system info into a zip on your desktop and shows it in Finder. Nothing is sent automatically; attach the file to a GitHub issue or an email."],
+        "about.reportHint": ["Packt die Logs (~/Library/Logs/EE4Mac) und Systemdaten in eine Zip-Datei auf dem Schreibtisch und zeigt sie im Finder. Nichts wird automatisch gesendet; hänge die Datei an ein GitHub-Issue oder eine Mail.", "Packs the logs (~/Library/Logs/EE4Mac) and system info into a zip on your desktop and shows it in Finder. Nothing is sent automatically; attach the file to a GitHub issue or an email."],
         "about.reportDone": ["Fehlerbericht: %@", "Bug report: %@"],
         "about.reportFail": ["Fehlerbericht fehlgeschlagen: %@", "Bug report failed: %@"],
         "about.legal": ["EE4Mac enthält kein Spiel. Empire Earth und Zeitalter der Eroberungen gehören ihren Rechteinhabern; das Spiel stammt aus deiner eigenen Kopie.", "EE4Mac contains no game. Empire Earth and The Art of Conquest belong to their owners; the game comes from your own copy."],

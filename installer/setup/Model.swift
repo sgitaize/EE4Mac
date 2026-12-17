@@ -30,6 +30,8 @@ final class Model: ObservableObject {
     @Published var german: URL?
     @Published var germanState: InputState = .none
     @Published var lang = uiGerman ? "de" : "en"
+    @Published var searching = false
+    @Published var dropNote: String?
     @Published var gameDir: URL = Paths.defaultGame
 
     // Voraussetzungen
@@ -65,10 +67,65 @@ final class Model: ObservableObject {
         let env = Paths.env
         if let l = env["EE_SETUP_LANG"], l == "de" || l == "en" { lang = l }
         useUserApps = !FileManager.default.isWritableFile(atPath: Paths.systemApplications.path)
-        // Vorbelegung: Eingaben aus der Umgebung (Test) oder die üblichen Dateien im Downloads-Ordner
-        if let g = env["EE_SETUP_GOG"] ?? findDownload("setup_empire_earth_gold")?.path { setInput(.gog, URL(fileURLWithPath: g)) }
-        if let n = env["EE_SETUP_NEOEE"] ?? findDownload("NeoEE_Setup")?.path { setInput(.neoee, URL(fileURLWithPath: n)) }
-        if let p = env["EE_SETUP_GER"] ?? findDownload("EmpireEarth_GerPatch")?.path { setInput(.german, URL(fileURLWithPath: p)) }
+        if Paths.demo != nil {   // Beispielwerte für die Anleitungsbilder
+            gog = Paths.downloads.appendingPathComponent("setup_empire_earth_gold_2.0.0.2974_gog_v3_(78415).exe")
+            gogState = .ok(tr("GOG-Installer Empire Earth Gold Edition erkannt", "GOG installer for Empire Earth Gold Edition recognised"))
+            neoee = Paths.downloads.appendingPathComponent("NeoEE_Setup.exe")
+            neoeeState = .ok(tr("NeoEE-Installer erkannt (Version wird beim Vorbereiten geprüft: 2.0.0.5)", "NeoEE installer recognised (version 2.0.0.5 is verified while preparing)"))
+            if Paths.demo != "nopatch" {
+                german = Paths.downloads.appendingPathComponent("EmpireEarth_GerPatchV2.exe")
+                germanState = .ok(tr("German Patch erkannt", "German Patch recognised"))
+            }
+            useUserApps = true
+            state = .idle
+            return
+        }
+        // Vorbelegung: Eingaben aus der Umgebung (Test), sonst automatische Suche (Downloads, Schreibtisch, Spotlight)
+        if let g = env["EE_SETUP_GOG"] { setInput(.gog, URL(fileURLWithPath: g)) }
+        if let n = env["EE_SETUP_NEOEE"] { setInput(.neoee, URL(fileURLWithPath: n)) }
+        if let p = env["EE_SETUP_GER"] { setInput(.german, URL(fileURLWithPath: p)) }
+        autoFind()
+    }
+
+    /// Fehlende Eingaben im Hintergrund suchen und vorschlagen (nur wo noch nichts gewählt ist)
+    func autoFind() {
+        guard Paths.env["EE_SETUP_NOFIND"] != "1" else { return }
+        let want = InputKind.allCases.filter { k in
+            switch k { case .gog: return gog == nil; case .neoee: return neoee == nil; case .german: return german == nil }
+        }
+        guard !want.isEmpty else { return }
+        searching = true
+        Task.detached(priority: .userInitiated) { [weak self] in
+            var found: [(InputKind, URL)] = []
+            for k in want { if let u = findInput(k) { found.append((k, u)) } }
+            await MainActor.run {
+                guard let self else { return }
+                for (k, u) in found {
+                    switch k {
+                    case .gog: if self.gog == nil { self.setInput(k, u) }
+                    case .neoee: if self.neoee == nil { self.setInput(k, u) }
+                    case .german: if self.german == nil { self.setInput(k, u) }
+                    }
+                }
+                self.searching = false
+            }
+        }
+    }
+
+    /// Abgelegte Dateien (Drag & Drop) zuordnen
+    func handleDrop(_ urls: [URL], as forced: InputKind? = nil) {
+        Task.detached(priority: .userInitiated) { [weak self] in
+            var res: [(InputKind, URL)] = []
+            var unknown = false
+            for u in urls {
+                if let k = forced ?? classifyDropped(u) { res.append((k, u)) } else { unknown = true }
+            }
+            await MainActor.run {
+                for (k, u) in res { self?.setInput(k, u) }
+                if unknown { self?.dropNote = tr("Diese Datei wurde nicht erkannt (weder GOG-Installer, NeoEE_Setup.exe noch German Patch).", "That file was not recognised (neither GOG installer, NeoEE_Setup.exe nor German Patch).") }
+                else { self?.dropNote = nil }
+            }
+        }
     }
 
     var kitProblem: String? {
@@ -164,6 +221,16 @@ final class Model: ObservableObject {
 
     // MARK: Voraussetzungen
     func refreshRequirements() {
+        if let d = Paths.demo {
+            reqs = [
+                Req(id: "arch", title: tr("Apple Silicon und macOS 14 oder neuer", "Apple Silicon and macOS 14 or later"), level: .ok, detail: "Apple Silicon, macOS 15.2"),
+                Req(id: "ram", title: tr("Arbeitsspeicher", "Memory"), level: .ok, detail: tr("16 GB – ausreichend", "16 GB – sufficient")),
+                Req(id: "disk", title: tr("Freier Speicherplatz (mind. 10 GB)", "Free disk space (at least 10 GB)"), level: .ok, detail: tr("142,3 GB frei", "142.3 GB free")),
+                Req(id: "clt", title: "Xcode Command Line Tools", level: d == "clt" ? .fail : .ok,
+                    detail: d == "clt" ? tr("Nicht installiert. Sie werden zum Übersetzen der App gebraucht (rund 1 GB, kostenlos von Apple).", "Not installed. They are needed to compile the app (about 1 GB, free from Apple).") : tr("Installiert", "Installed")),
+            ]
+            return
+        }
         reqs = [
             Req(id: "arch", title: tr("Apple Silicon und macOS 14 oder neuer", "Apple Silicon and macOS 14 or later"), level: .pending, detail: tr("Wird geprüft …", "Checking …")),
             Req(id: "ram", title: tr("Arbeitsspeicher", "Memory"), level: .pending, detail: "Wird geprüft …"),
@@ -231,6 +298,13 @@ final class Model: ObservableObject {
 
     // MARK: Bauen
     func startBuild() {
+        if Paths.demo != nil {
+            state = .running; percent = 47; stepIndex = 5; stepCount = 8; elapsed = 612
+            stepText = tr("Grundspiel kompilieren (ca. 5–20 min, 8 parallel)", "Compiling the base game (about 5–20 min, 8 in parallel)")
+            logLines = ["▸ STEP 3/8 Grundspiel übersetzen (Lift, ca. 4–10 min)", "▸ STEP 4/8 Zeitalter der Eroberungen übersetzen (Lift, ca. 2–6 min)",
+                        "▸ STEP 5/8 Grundspiel kompilieren (ca. 5–20 min, 8 parallel)", "cc -c recomp_0412.c", "cc -c recomp_0413.c", "cc -c recomp_0414.c"]
+            return
+        }
         let game = gameDir
         state = .running; cancelRequested = false; sawError = nil; sawDone = nil
         logLines = []; pendingLines = []; percent = 0; stepIndex = 0; stepCount = 0

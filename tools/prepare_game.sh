@@ -277,7 +277,7 @@ if [ -n "$GER" ]; then
     while IFS= read -r rel; do put "$G/$src/$rel" "$dest" "$rel"; done
   done
 else
-  [ "$LANGC" != de ] || say "Hinweis: ohne --german-patch bleibt Sprachausgabe/Intro/Kampagnen englisch (NeoEE laedt sie sonst online nach)"
+  [ "$LANGC" != de ] || say "Hinweis: ohne --german-patch bleiben Sprachausgabe, Intro und Kampagnen englisch (deutsche Menues und Texte kommen aus Language.dll)"
 fi
 
 # --- 8. Gegenprobe gegen die Originalinstallation ---------------------------------------------------------------------------
