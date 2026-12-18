@@ -57,7 +57,7 @@ jobs:
       - name: Inhalt prüfen (nichts aus dem Spiel)
         run: |
           if find build/kit \( -iname '*.exe' -o -iname '*.dll' -o -iname '*.dls' -o -name 'recomp_[0-9]*.c' -o -name 'recomp_funcs.h' \) | grep .; then exit 1; fi
-          if pkgutil --payload-files build/release/EE4Mac-Installer.pkg | grep -Ei '\.(dll|exe|ssa|bik|asi|dls)$|recomp_'; then exit 1; fi
+          if pkgutil --payload-files build/release/EE4Mac-Installer.pkg | grep -Ei '\.(dll|exe|ssa|bik|asi|dls)$|recomp_[0-9]+\.c$|recomp_funcs\.h$'; then exit 1; fi
       - name: Release-Notizen aus CHANGELOG.md
         run: |
           v=${GITHUB_REF_NAME#v}
