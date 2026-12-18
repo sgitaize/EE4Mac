@@ -45,6 +45,7 @@ jobs:
           mkdir -p "$t"
           ln -sf "$RUNNER_TEMP/tools-venv/bin/cmake" "$RUNNER_TEMP/tools-venv/bin/ninja" "$t/"
           command -v pkg-config >/dev/null || brew install --quiet pkgconf
+          brew install --quiet boost xz zstd   # für tools/build_innoextract.sh (statisch gelinkt)
           ln -sf "$(command -v pkg-config)" "$t/pkg-config"
           echo "DEPS_TOOLS=$t" >> "$GITHUB_ENV"
       - name: Kit und Installer (tools/ci_kit.sh)
