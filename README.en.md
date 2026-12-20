@@ -86,14 +86,20 @@ folder `…/EE4Mac/Spiel` holds the prepared game files). Your GOG installer and
   additionally sends targeted requests across the subnet because Wi-Fi tends to lose broadcasts.
 - **Tailscale/VPN:** the launcher has a card "Play over Tailscale/VPN". The host shares their Tailscale address (100.x.y.z), the others
   enter it and join. This lets you play with friends outside your network.
-- The base game and The Art of Conquest were each tested over LAN and Tailscale (several games, both sides stayed in sync).
-- **Not possible:** NeoEE's lobby and online services (the service is deliberately not contacted). Multiplayer with Windows players is untested.
+- **With Windows players (NeoEE):** a Mac and a Windows PC play together through the LAN list; the Mac can host or join.
+  The Windows PC needs the same NeoEE (main menu, top left: base game v2.00.3750, The Art of Conquest v1.00.7590). In the game the menu is *Multiplayer → Other Multiplayer → LAN*.
+- The base game and The Art of Conquest were each tested over LAN and Tailscale, and Mac against Windows (several games, both sides stayed in sync).
+- **Windows PC with a VPN program** (e.g. CyberGhost, OpenVPN): if the Windows host says the player is "not in the same subnet as
+  the host", Empire Earth picked the VPN adapter's address there. Check *Options → Advanced network options → Local address* (it must
+  be the home network address, e.g. 192.168.x.x). Fix: disable the VPN adapter in Windows' network connections and restart the game.
+  This affects Windows players among themselves just the same.
+- **Not possible:** NeoEE's lobby and online services (the service is deliberately not contacted).
 
 ## What works, what does not
 
 **Works:**
 - Empire Earth and The Art of Conquest: campaigns, skirmish, saving and loading
-- Multiplayer Mac ↔ Mac over LAN or Tailscale
+- Multiplayer Mac ↔ Mac over LAN or Tailscale, Mac ↔ Windows (NeoEE) over LAN
 - Launcher with automatic screen/resolution choice (Retina), settings, updater, bug report
 - Music through macOS's GS instruments (no Microsoft file needed)
 
@@ -103,7 +109,6 @@ folder `…/EE4Mac/Spiel` holds the prepared game files). Your GOG installer and
 - **Steam version** untested (supported route: GOG)
 - German and English only
 - Not signed and not notarized (see [Installation](#installation))
-- Multiplayer with Windows players untested
 
 **Reporting bugs:** in the launcher under *About & Updates* → *Create bug report*. EE4Mac puts a diagnostics zip (logs, version, no game
 files) on your desktop; attach it to an [issue](https://github.com/sgitaize/EE4Mac/issues) or an email to

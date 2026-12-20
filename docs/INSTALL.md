@@ -101,7 +101,7 @@ Launcher selbst ein (auch Retina). Unter **Einstellungen** gibt es Vollbild/Fens
 
 <img src="img/launcher-de-settings.png" width="560" alt="Launcher: Einstellungen">
 
-**Mehrspieler** (Mac gegen Mac im LAN oder über Tailscale):
+**Mehrspieler** (Mac gegen Mac im LAN oder über Tailscale, im LAN auch mit Windows-PCs mit NeoEE):
 
 <img src="img/launcher-de-mp.png" width="560" alt="Launcher: Mehrspieler">
 

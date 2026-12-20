@@ -89,15 +89,20 @@ Ordner dazu (der Ordner `…/EE4Mac/Spiel` enthält die vorbereiteten Spieldatei
   schickt zusätzlich gezielte Anfragen an das Teilnetz, weil WLAN Broadcasts gern verliert.
 - **Tailscale/VPN:** Der Launcher hat eine Karte „Über Tailscale/VPN spielen“. Der Gastgeber nennt seine Tailscale-Adresse
   (100.x.y.z), die Mitspieler tragen sie ein und treten bei. So spielst du auch mit Freunden außerhalb deines Netzes.
-- Grundspiel und Zeitalter der Eroberungen sind je über LAN und Tailscale getestet (mehrere Partien, Spielstand beider Seiten blieb synchron).
-- **Nicht möglich:** die Lobby und die Online-Dienste von NeoEE (der Dienst wird absichtlich nicht angesprochen). Mehrspieler mit
-  Windows-Spielern ist nicht getestet.
+- **Mit Windows-Spielern (NeoEE):** Mac und Windows-PC spielen zusammen über die LAN-Liste, der Mac kann eröffnen oder beitreten.
+  Der Windows-PC braucht dasselbe NeoEE (Hauptmenü oben links: Grundspiel v2.00.3750, Zeitalter der Eroberungen v1.00.7590). Im Spiel heißt das Menü *Multiplayer → Andere Multiplayer → LAN*.
+- Grundspiel und Zeitalter der Eroberungen sind je über LAN und Tailscale getestet, dazu Mac gegen Windows (mehrere Partien, Spielstand beider Seiten blieb synchron).
+- **Windows-PC mit VPN-Programm** (z. B. CyberGhost, OpenVPN): Meldet der Windows-Host „Sie befinden sich nicht im selben Subnetz
+  wie der Spielleiter“, hat Empire Earth dort die Adresse des VPN-Adapters genommen. Prüfen unter *Optionen → Erweiterte
+  Netzwerk-Optionen → Lokale Adresse* (muss die Heimnetz-Adresse sein, z. B. 192.168.x.x). Abhilfe: den VPN-Adapter in den
+  Windows-Netzwerkverbindungen deaktivieren und das Spiel neu starten. Das betrifft Windows-Mitspieler untereinander genauso.
+- **Nicht möglich:** die Lobby und die Online-Dienste von NeoEE (der Dienst wird absichtlich nicht angesprochen).
 
 ## Was geht, was nicht
 
 **Geht:**
 - Empire Earth und Zeitalter der Eroberungen: Kampagnen, Gefechte, Speichern und Laden
-- Mehrspieler Mac ↔ Mac über LAN oder Tailscale
+- Mehrspieler Mac ↔ Mac über LAN oder Tailscale, Mac ↔ Windows (NeoEE) über LAN
 - Launcher mit automatischer Bildschirm-/Auflösungswahl (Retina), Einstellungen, Updater, Fehlerbericht
 - Musik über die GS-Instrumente von macOS (keine Microsoft-Datei nötig)
 
@@ -107,7 +112,6 @@ Ordner dazu (der Ordner `…/EE4Mac/Spiel` enthält die vorbereiteten Spieldatei
 - **Steam-Version** ungetestet (offizielle Unterstützung: GOG)
 - Nur Deutsch und Englisch
 - Nicht signiert und nicht notarisiert (siehe [Installation](#installation))
-- Mehrspieler mit Windows-Spielern ungetestet
 
 **Fehler melden:** im Launcher unter *Info & Updates* → *Fehlerbericht erstellen*. EE4Mac legt ein Diagnose-Paket (Logs, Version,
 keine Spieldateien) auf den Schreibtisch; hänge es an ein [Issue](https://github.com/sgitaize/EE4Mac/issues) oder eine Mail an

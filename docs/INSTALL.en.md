@@ -99,7 +99,7 @@ Pick **Empire Earth** or **The Art of Conquest** and click **Start**. The launch
 
 <img src="img/launcher-en-settings.png" width="560" alt="Launcher: Settings">
 
-**Multiplayer** (Mac against Mac on a LAN or over Tailscale):
+**Multiplayer** (Mac against Mac on a LAN or over Tailscale; on a LAN also with Windows PCs running NeoEE):
 
 <img src="img/launcher-en-mp.png" width="560" alt="Launcher: Multiplayer">
 
